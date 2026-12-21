@@ -13,7 +13,7 @@ h3{font-size:24px;font-weight:600;line-height:1.25;letter-spacing:-.015em}
 .btn:hover{background:var(--blue)}.btn.line{background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}.btn.line:hover{background:#8a90a033}.btn.small{min-height:44px;padding:6px 20px}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .acts{display:flex;flex-wrap:wrap;gap:12px}
-header{position:sticky;top:0;z-index:5;background:#fff}
+header{position:sticky;top:0;z-index:5;background:#fffffff2}
 nav{display:flex;justify-content:space-between;align-items:center;padding-block:12px}nav div{display:flex;align-items:center;gap:28px}nav a:not(.btn){text-decoration:none;min-height:44px;display:inline-flex;align-items:center}nav a:not(.btn):hover{color:var(--blue)}.logo{font-weight:700;font-size:19px;letter-spacing:-.01em}
 
 .hero{padding:0}
@@ -68,7 +68,7 @@ dialog{border:0;padding:0;border-radius:22px;overflow:hidden;width:min(94vw,1240
 #work[data-on=bare]{--bg:#8c0d18}#work[data-on=trip]{--bg:#d3ea94;--fg:#12352b}#work[data-on=book]{--bg:#f0b45e;--fg:#17213c}#work[data-on=fash]{--bg:#a5d5e0;--fg:#10252b}
 #work .head{margin-bottom:0}#work .head p{color:inherit}#work :focus-visible{outline-color:currentColor}
 .show{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,4vw,56px)}
-.stage{grid-area:1/2;margin-right:-2vw;align-self:start;position:sticky;top:0;height:100vh;height:100svh;padding-top:64px;display:flex;flex-direction:column;justify-content:center;gap:34px}
+.stage{grid-area:1/2;margin-right:-5vw;align-self:start;position:sticky;top:0;height:100vh;height:100svh;padding-top:64px;display:flex;flex-direction:column;justify-content:center;gap:34px}
 .texts{grid-area:1/1}
 .post{min-height:100vh;min-height:100svh;display:flex;align-items:center}
 .post h3{font-size:clamp(38px,4.6vw,64px);line-height:1;letter-spacing:-.045em}
@@ -79,8 +79,7 @@ dialog{border:0;padding:0;border-radius:22px;overflow:hidden;width:min(94vw,1240
 .lap{transition:translate var(--move),scale var(--move),opacity .4s}
 .lid{position:relative;aspect-ratio:3/2;width:92%;margin-inline:auto;overflow:hidden;background:var(--ink);border:clamp(7px,.9vw,13px) solid var(--ink);border-bottom-width:clamp(9px,1.2vw,18px);border-radius:clamp(14px,1.6vw,24px) clamp(14px,1.6vw,24px) 0 0;box-shadow:0 34px 70px #0004}
 .base{position:relative;height:clamp(9px,1.2vw,18px);background:linear-gradient(#eef0f5,#aab0c0);border-radius:3px 3px 16px 16px;box-shadow:0 22px 40px #0003}.base::after{content:"";position:absolute;left:42%;right:42%;top:0;height:45%;background:#8f96a8;border-radius:0 0 8px 8px}
-/* Every slide fills the whole screen. The new one fades in on top of the last one, so fast scrolling can never show parts of several projects */
-.slide{position:absolute;inset:0;overflow:hidden;background:var(--ink);opacity:0;will-change:opacity}.slide.was{opacity:1;z-index:1}.slide.on{opacity:1;z-index:2;animation:come .4s ease-out}@keyframes come{from{opacity:0}}
+.slide{position:absolute;inset:0;translate:0 102%;transition:translate var(--move)}.slide.on{translate:0 0}.slide.past{translate:0 -102%}
 .slide img{width:100%;height:100%;object-fit:cover;object-position:top}.slide img.tall{height:auto;will-change:transform}
 .cell{position:absolute;right:-2%;bottom:-7%;width:23%;aspect-ratio:360/740;overflow:hidden;background:var(--ink);border:clamp(4px,.5vw,7px) solid var(--ink);border-radius:clamp(16px,2.2vw,32px);box-shadow:0 26px 50px #0005;transform-origin:50% 100%;transition:translate var(--move),scale var(--move),opacity .4s}
 [data-on=lms] .cell{translate:0 60%;scale:.8;opacity:0}
@@ -97,4 +96,4 @@ dialog{border:0;padding:0;border-radius:22px;overflow:hidden;width:min(94vw,1240
  .stage>.tint{display:block}
  .cell{bottom:-5%}[data-on=fash] .cell{scale:1.36}
 }
-@media(prefers-reduced-motion:reduce){#work .slide{animation:none}}
+@media(prefers-reduced-motion:reduce){#work .slide{transition:none}}

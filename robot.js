@@ -162,29 +162,15 @@ document.readyState == 'complete' ? later(load3D) : addEventListener('load', () 
 let voice = false, wantVoice = true; // the voice starts when the visitor opens the chat, until they turn it off
 const voiceButton = q('.b-voice');
 if (!window.speechSynthesis) voiceButton.hidden = true;
-// Picks the most human English voice on this device
-const bestVoice = () => {
-  const score = v => (/natural|neural/i.test(v.name) ? 60 : 0) + (/siri|premium/i.test(v.name) ? 50 : 0) + (/enhanced/i.test(v.name) ? 40 : 0) + (/^google/i.test(v.name) ? 30 : 0)
-    + (/samantha|\b(ava|aria|jenny|allison|zoe)\b/i.test(v.name) ? 10 : 0) + (/en[-_]US/i.test(v.lang) ? 5 : 0) + (v.default ? 1 : 0)
-    - (/albert|bad news|bahh|bells|boing|bubbles|cellos|fred|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|eloquence|espeak|compact/i.test(v.name) ? 80 : 0);
-  return speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => score(b) - score(a))[0];
-};
-window.speechSynthesis?.getVoices(); // some browsers only start loading their voices when asked
 let speech; // kept here, or some browsers forget to say when the talking ends
 const speakAloud = text => {
   if (!voice) return robot?.talk(Math.min(2600, 500 + text.length * 22));
+  const u = speech = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.pitch = 1.35; u.rate = 1.03;
+  u.onstart = () => robot?.talk(60000);
+  u.onend = u.onerror = () => robot?.talk(0);
   speechSynthesis.cancel();
-  const voiceNow = bestVoice();
-  // One sentence at a time: some browsers stop in the middle of a long text
-  speech = text.replace(/([.!?])\s+/g, '$1\n').split('\n').map((line, i, all) => {
-    const u = new SpeechSynthesisUtterance(line);
-    u.voice = voiceNow || null;
-    u.lang = voiceNow?.lang || 'en-US'; u.pitch = 1.06; u.rate = 1;
-    u.onstart = () => robot?.talk(60000);
-    u.onend = u.onerror = () => { if (i == all.length - 1) robot?.talk(0); };
-    return u;
-  });
-  speech.forEach(u => speechSynthesis.speak(u));
+  speechSynthesis.speak(u);
 };
 const setVoice = on => {
   voice = on;
@@ -486,19 +472,11 @@ const hints = [
   ['#skills', 'Hiring? I can compare a job ad with these skills.', ['Check a job', () => { openChat(); ask('Check a job match'); }]]
 ];
 const seen = new IntersectionObserver(es => es.forEach(e => {
+  if (innerWidth < 681 || !e.isIntersecting || step >= 0 || !panel.hidden || !bubble.hidden || document.querySelector('dialog[open]')) return;
+  seen.unobserve(e.target);
   const h = hints.find(([s]) => e.target.matches(s));
-  if (!e.isIntersecting) {
-    clearTimeout(h.wait);
-    if (!bubble.hidden && bubble.querySelector('p').textContent == h[1]) hush(); // the visitor moved on, so this hint is old
-    return;
-  }
-  clearTimeout(h.wait);
-  h.wait = setTimeout(() => { // wait until the visitor stops here, not when they only scroll past
-    if (h.shown || innerWidth < 681 || step >= 0 || !panel.hidden || !bubble.hidden || document.querySelector('dialog[open]')) return;
-    h.shown = true;
-    mood('happy');
-    speak(h[1], h[2] ? [h[2]] : [], 6500);
-  }, 900);
+  mood('happy');
+  speak(h[1], h[2] ? [h[2]] : [], 6500);
 }), { threshold: .55 });
 hints.forEach(([s]) => { const n = document.querySelector(s); if (n) seen.observe(n); });
 setTimeout(() => {

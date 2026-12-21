@@ -58,13 +58,11 @@ if(matchMedia('(prefers-reduced-motion:no-preference)').matches){
   if(box[0].top>innerHeight*1.5||box.at(-1).bottom<-innerHeight)return;
   let n=box.findIndex(b=>b.bottom>line);if(n<0)n=posts.length-1;
   if(n!=on){on=n;work.dataset.on=ids[n];for(const d of tints)d.classList.toggle('on',d.classList[1]==ids[n]);
-   for(const s of slides)if(s.dataset.for==ids[n]&&!s.classList.contains('on')){ // the last picture stays below until the new one covers it
-    for(const o of s.parentNode.children){o.classList.toggle('was',o.classList.contains('on'));o.classList.remove('on')}
-    s.classList.remove('was');s.classList.add('on')}
+   for(const s of slides){const k=ids.indexOf(s.dataset.for);s.classList.toggle('on',k==n);s.classList.toggle('past',k<n)}
    [...dots.children].forEach((d,i)=>i==n?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'))}
   const goal=n+Math.min(1,Math.max(0,(line-box[n].top)/box[n].height));shown=Math.abs(goal-shown)>.6?goal:shown+(goal-shown)*.16;if(Math.abs(goal-shown)>.001)ask();else shown=goal; // glides instead of jumping with each wheel step
   const done=Math.min(1,Math.max(0,shown-n));
-  if(!still)for(const s of slides)if(s.dataset.for==ids[n]){const i=s.firstElementChild;if(i.className=='tall')i.style.transform=`translateY(${-Math.max(0,i.offsetHeight-s.offsetHeight)*Math.min(1,Math.max(0,(done-.3)/.7))}px)`}};
+  if(!still)for(const s of slides)if(s.classList.contains('on')){const i=s.firstElementChild;if(i.className=='tall')i.style.transform=`translateY(${-Math.max(0,i.offsetHeight-s.offsetHeight)*Math.min(1,Math.max(0,(done-.3)/.7))}px)`}};
  const ask=()=>{if(!queued){queued=true;requestAnimationFrame(update)}};
  addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);update();
  if(on<0){on=0;slides.forEach(s=>s.classList.toggle('on',s.dataset.for==ids[0]));dots.firstElementChild.setAttribute('aria-current','true')}
