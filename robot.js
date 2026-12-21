@@ -29,13 +29,15 @@ const alias = {
   'React': 'react(?:\\.?js)?', 'NestJS': 'nest\\.?js', 'Express': 'express\\.?js', 'REST APIs': 'rest(?:ful)? ?apis?|restful', 'PostgreSQL': 'postgres(?:ql)?',
   'MongoDB': 'mongo(?:db)?', 'Tailwind': 'tailwind(?: ?css)?', 'Three.js': 'three\\.?js', 'Telegram Bot and Mini App': 'telegram', 'Telegram Bot': 'telegram bots?',
   'Telegram Mini App': 'telegram mini apps?', 'LLM fine-tuning': 'llms?|fine-?tuning', 'AI agents': 'ai agents?|ai', 'AWS': 'aws|amazon web services',
-  'DigitalOcean': 'digital ?ocean', 'OVHcloud': 'ovh(?:cloud)?', 'Render': 'render\\.com'
+  'DigitalOcean': 'digital ?ocean', 'OVHcloud': 'ovh(?:cloud)?', 'Render': 'render\\.com',
+  'ChatGPT': 'chat ?gpt|gpt', 'Claude': 'claude(?: code)?'
 };
 const others = {
   'React Native': 'react native', 'Vue': 'vue(?:\\.?js)?', 'Angular': 'angular', 'Svelte': 'svelte', 'Java': 'java', 'Kotlin': 'kotlin', 'Swift': 'swift', 'C#': 'c#',
   '.NET': '\\.net', 'C++': 'c\\+\\+', 'Go': 'golang', 'Rust': 'rust', 'Ruby': 'ruby(?: on rails)?', 'Laravel': 'laravel', 'Django': 'django', 'Spring Boot': 'spring boot',
   'GraphQL': 'graphql', 'Redis': 'redis', 'Kubernetes': 'kubernetes|k8s', 'Azure': 'azure', 'Google Cloud': 'gcp|google cloud', 'Figma': 'figma', 'WordPress': 'wordpress',
-  'Linux': 'linux', 'CI/CD': 'ci/cd', 'Terraform': 'terraform', 'Oracle': 'oracle', 'SQL Server': 'sql server'
+  'Linux': 'linux', 'CI/CD': 'ci/cd', 'Terraform': 'terraform', 'Oracle': 'oracle', 'SQL Server': 'sql server',
+  'Gemini': 'gemini', 'GitHub Copilot': '(?:github )?copilot', 'Cursor': 'cursor (?:ai|ide|editor)'
 };
 const esc = s => s.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const terms = [...known.map(k => [k, alias[k] || esc(k), true]), ...Object.entries(others).map(([k, v]) => [k, v, false])]
@@ -340,6 +342,8 @@ function answer(raw) {
   if (has(/\b(bad|stupid|ugly|hate|boring|useless|dumb)\b/)) { mood('sad', 3600); return say(['Oh, that makes me sad. Tell Chanboth what I should do better.'], reach); }
   if (has(/\bvoice\b|read (it )?aloud|say something|(speak|talk) to me/) && window.speechSynthesis) { setVoice(wantVoice = true); mood('happy'); return say(['Voice on. Now you can hear me! Tap the speaker button to turn it off.']); }
   if (has(/what time|time is it|clock/)) { mood('wink'); return say(['In Phnom Penh it is ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Phnom_Penh' }) + ' now.']); }
+  const aiTools = (groups.find(g => /^AI tools/.test(g[0])) || [, []])[1];
+  if (aiTools.length && has(/\bai (tools?|apps?|assistants?|models?)\b|\b(which|what) ai\b|\buse ai\b/) && !s.no.length) { mood('cool', 2600); return say([`Chanboth works with ${list(aiTools)}.`]); }
   const sum = t.match(/^(?:what(?:'s| is)|calculate|how much is)?\s*(-?\d+(?:\.\d+)?)\s*([-+*x×/÷]|plus|minus|times|divided by)\s*(-?\d+(?:\.\d+)?)\s*[=?]*$/);
   if (sum) {
     const a = +sum[1], b = +sum[3], o = sum[2], v = /[+]|plus/.test(o) ? a + b : /^-$|minus/.test(o) ? a - b : /[*x×]|times/.test(o) ? a * b : a / b;
