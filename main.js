@@ -26,15 +26,5 @@ if(bookingLive)$('booking').innerHTML='<a class="btn small" href="https://sg-you
 if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){const p=$('poster'),s=[...p.querySelectorAll('.shot')];
  p.onpointermove=e=>{const x=e.clientX/innerWidth-.5;s.forEach(i=>i.style.translate=`${x*i.dataset.d}px 0`)};p.onpointerleave=()=>s.forEach(i=>i.style.translate='')}
 
-// Booking bot demo
-const chat=$('chat');let on=false;const busy=[1,5,8];
-const cal=()=>{$('days').innerHTML=['Mon','Tue','Wed','Thu','Fri'].map(d=>`<span>${d}</span>`).join('')+[...Array(10)].map((_,n)=>n==3?`<i class="slot ${on?'on':''}">${on?'Dara':'9:00'}</i>`:`<i class="${busy.includes(n)?'busy':''}"></i>`).join('');$('key').textContent=on?'Thursday 9:00 is booked.':'Thursday 9:00 is free.'};
-const say=(t,you)=>{const m=document.createElement('div');m.className='msg'+(you?' you':'');m.textContent=t;chat.append(m)};
-const ask=(...k)=>{const d=document.createElement('div');d.className='keys';k.forEach(([t,f])=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=t;b.onclick=()=>{d.remove();say(t,1);f()};d.append(b)});chat.append(d);chat.scrollTop=1e6};
-const start=()=>{chat.textContent='';on=false;cal();say('New booking from Dara: team training, Thursday at 9:00.');ask(['Accept',yes],['Reject',no])};
-const yes=()=>{on=true;cal();say('Booked. Thursday 9:00 is now closed to others.');ask(['Book it again',twice],['Start over',start])};
-const twice=()=>{say('Sorry, Thursday 9:00 is already taken.');ask(['Start over',start])};
-const no=()=>{say('Rejected. Thursday 9:00 stays free.');ask(['Start over',start])};
-start();
 $('copy').onclick=async e=>{try{await navigator.clipboard.writeText('hengchanboth88@gmail.com');e.target.textContent='Copied'}catch{e.target.textContent='Select the address above'}};
 }

@@ -8,7 +8,7 @@ My portfolio website. Plain HTML, CSS and JavaScript, so there is nothing to ins
 | --- | --- |
 | `index.html` | All the text on the page |
 | `style.css` | Colours, fonts and layout |
-| `main.js` | App list, skills, booking bot demo |
+| `main.js` | App list, skills |
 | `shots/` | Screenshots |
 | `apps/` | My Flutter apps, built for the web |
 
