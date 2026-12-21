@@ -10,8 +10,9 @@ const apps=[
 ];
 $('grid').innerHTML=apps.map(a=>`<div class="app" id="${a.id}"><h3>${a.name}</h3><p>${a.text}</p><div class="links"><button type="button" class="btn small" data-id="${a.id}" aria-label="Open ${a.name}">${a.id=='website'?'Open site':'Open app'}</button>${a.code?`<a href="${a.code}">Code</a>`:''}</div><img class="${a.web?'web':'ph'}" src="shots/${a.id}.jpg" alt="Screenshot of ${a.name}"></div>`).join('');
 const dlg=$('dlg');
-$('grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=apps.find(x=>x.id==b.dataset.id);
- dlg.className=a.web?'':'tall';$('dname').textContent=a.name;$('full').href=a.url;$('view').innerHTML=`<iframe title="${a.name}" src="${a.url}"></iframe>`;dlg.showModal()};
+const show=a=>{dlg.className=a.web?'':'tall';$('dname').textContent=a.name;$('full').href=a.url;$('view').innerHTML=`<iframe title="${a.name}" src="${a.url}"></iframe>`;dlg.showModal()};
+$('grid').onclick=e=>{const b=e.target.closest('button');if(b)show(apps.find(x=>x.id==b.dataset.id))};
+$('opentrip').onclick=()=>show({name:'CasTrip',url:'https://castrip-nine.vercel.app/',web:true});
 $('close').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target==dlg)dlg.close()};dlg.onclose=()=>{$('view').textContent=''};
 
 const skills=[['Frontend','React, Next.js, JavaScript, TypeScript, HTML, CSS, Tailwind'],['Mobile','Flutter, Dart'],['Backend','Node.js, NestJS, Express, PHP, Python, REST APIs'],['Database','PostgreSQL, MySQL, MongoDB, Prisma, Supabase, Neon, Firebase'],['AI and bots','Telegram Bot and Mini App, LLM fine-tuning, AI agents'],['Cloud','AWS, DigitalOcean, OVHcloud, Render, Vercel, Docker'],['Tools','Git, GitHub, GitLab, Postman, Jira'],['Languages','Khmer (native), English (intermediate), Chinese (basic)']];

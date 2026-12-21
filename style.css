@@ -68,10 +68,10 @@ dialog{border:0;padding:0;border-radius:22px;overflow:hidden;width:min(94vw,1240
 .post>img{position:absolute;max-width:none;height:auto;border-radius:16px;box-shadow:0 30px 60px #0005;transition:rotate .5s cubic-bezier(.2,.7,.2,1),translate .5s cubic-bezier(.2,.7,.2,1)}.post:hover>img{rotate:0deg!important;translate:0 -8px}
 .lms{grid-column:1/-1;background:#b5461f;min-height:560px;display:flex;align-items:center}.lms .txt{width:41%}.lms>img{width:68%;left:50%;top:70px;rotate:-5deg}
 .bare{background:#8c0d18;height:660px}.bare>img{width:122%;left:9%;top:330px;rotate:4deg}
-.trip{background:#f7a97f;color:var(--ink);height:660px}.trip>svg{position:absolute;width:112%;max-width:none;left:-6%;bottom:18px;rotate:-4deg;transition:rotate .5s}.trip:hover>svg{rotate:0deg}
+.trip{background:#d3ea94;color:#12352b;height:660px}.trip>img{width:122%;left:9%;top:330px;rotate:-4deg}.post .acts{margin-top:24px}.post .acts .btn{margin:0}.post .btn.line{background:none;color:inherit}.post .btn.line:hover{background:#12352b22;color:inherit}
 .book{grid-column:1/-1;background:#c9e3fa;color:var(--ink);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,56px);align-items:center}.book .bot{background:none;padding:0}.book .keys .btn{margin:0;background:var(--ink);color:#fff}.book .keys .btn+.btn{background:#e3e5ea;color:var(--ink)}
 @media(max-width:960px){.lms{display:block;min-height:0;height:720px}.lms .txt{width:auto}.lms>img{width:100%;left:8%;top:390px}.book{grid-template-columns:minmax(0,1fr)}.bare,.trip{height:600px}}
-@media(max-width:680px){.posters{grid-template-columns:minmax(0,1fr)}.lms{height:700px}.lms>img{width:135%;top:470px}.bare,.trip{height:560px}.bare>img{width:140%;top:340px}.trip{height:500px}}
+@media(max-width:680px){.posters{grid-template-columns:minmax(0,1fr)}.lms{height:700px}.lms>img{width:135%;top:470px}.bare,.trip{height:560px}.bare>img,.trip>img{width:140%;top:340px}}
 .r1{right:9%;bottom:21%}.r2{right:1.5%;bottom:-14%}
-@media(min-width:961px){.bare,.trip{height:730px}.bare>img{top:335px}.trip>svg{width:122%;left:-11%;bottom:46px}}
+@media(min-width:961px){.bare,.trip{height:730px}.bare>img,.trip>img{top:335px}}
 @media(max-width:680px){.l2{bottom:38%}.r1{right:-8%;bottom:36%}.r2{right:3%;bottom:-4%}}
