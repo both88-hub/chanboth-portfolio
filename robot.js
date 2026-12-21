@@ -55,23 +55,35 @@ const findSkills = text => {
 };
 
 /* ---------- The robot drawing ---------- */
-const art = `<svg viewBox="0 0 120 136" aria-hidden="true"><g class="b-all">
-<g class="b-arm l"><path d="M36 108Q20 110 17 121"/></g><g class="b-arm r"><path d="M84 108Q101 106 105 92"/></g>
-<rect class="b-body" x="35" y="88" width="50" height="42" rx="17"/><circle class="b-heart" cx="60" cy="112" r="5"/>
-<g class="b-head"><path class="b-line" d="M60 22V11"/><circle class="b-ball" cx="60" cy="9" r="6"/>
-<rect class="b-ear" x="5" y="45" width="16" height="26" rx="7"/><rect class="b-ear" x="99" y="45" width="16" height="26" rx="7"/>
-<rect class="b-shell" x="13" y="21" width="94" height="74" rx="33"/><rect class="b-face" x="23" y="33" width="74" height="48" rx="22"/>
-<g class="b-cheek"><circle cx="34" cy="69" r="4"/><circle cx="86" cy="69" r="4"/></g>
-<g class="b-look"><g class="b-eyes"><rect x="38" y="44" width="13" height="19" rx="6.5"/><rect x="69" y="44" width="13" height="19" rx="6.5"/></g>
-<path class="b-smile-eyes" d="M37 58q7.5-11 15 0M68 58q7.5-11 15 0"/><path class="b-dizzy" d="M39 48l11 11m0-11l-11 11M70 48l11 11m0-11l-11 11"/>
-<path class="b-mouth" d="M53 67q7 6 14 0"/><circle class="b-wow" cx="60" cy="69" r="4"/></g></g></g></svg>`;
+// Each copy needs its own colour names (n), because a hidden drawing cannot share its colours.
+const art = n => `<svg viewBox="0 0 160 196" aria-hidden="true"><defs>
+<linearGradient id="b-sh${n}" x1=".2" y1="0" x2=".7" y2="1"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#c3cbf3"/></linearGradient>
+<linearGradient id="b-su${n}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4a56b8"/><stop offset="1" stop-color="#252c6b"/></linearGradient>
+<linearGradient id="b-vi${n}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2b3158"/><stop offset="1" stop-color="#11142b"/></linearGradient>
+<linearGradient id="b-co${n}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffa27c"/><stop offset="1" stop-color="#f26b4a"/></linearGradient></defs>
+<ellipse class="b-shade" cx="80" cy="190" rx="38" ry="5"/>
+<g class="b-all">
+<g fill="url(#b-sh${n})"><rect x="50" y="168" width="27" height="19" rx="9.5"/><rect x="83" y="168" width="27" height="19" rx="9.5"/></g>
+<g class="b-arm l"><path d="M50 132Q34 138 31 151" stroke="url(#b-su${n})"/><circle cx="30" cy="157" r="10" fill="url(#b-sh${n})"/></g>
+<path d="M80 108C106 108 118 126 118 148C118 168 104 178 80 178C56 178 42 168 42 148C42 126 54 108 80 108Z" fill="url(#b-su${n})"/>
+<path d="M60 112L80 154L100 112Z" fill="#fff"/><path d="M75 124h10l-2 6 4 14-7 8-7-8 4-14z" fill="#11142b"/>
+<path d="M60 113L80 156L100 113" fill="none" stroke="#8f9be8" stroke-width="3" stroke-linejoin="round"/><circle cx="80" cy="166" r="2.6" fill="#ffa27c"/>
+<g class="b-head"><path d="M80 27Q80 19 84 14" fill="none" stroke="#aeb8ea" stroke-width="5" stroke-linecap="round"/><circle class="b-ball" cx="86" cy="10" r="8" fill="url(#b-co${n})"/><circle cx="83.5" cy="7.5" r="2.3" fill="#fff" opacity=".8"/>
+<rect x="3" y="56" width="22" height="38" rx="11" fill="url(#b-co${n})"/><rect x="135" y="56" width="22" height="38" rx="11" fill="url(#b-co${n})"/>
+<rect x="12" y="24" width="136" height="102" rx="49" fill="url(#b-sh${n})"/>
+<rect x="25" y="40" width="110" height="72" rx="35" fill="url(#b-vi${n})"/><path d="M38 64Q42 49 60 47" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".2"/>
+<g class="b-cheek"><ellipse cx="43" cy="91" rx="8" ry="5"/><ellipse cx="117" cy="91" rx="8" ry="5"/></g>
+<g class="b-look"><g class="b-eyes"><ellipse cx="59" cy="75" rx="10.5" ry="13.5"/><ellipse cx="101" cy="75" rx="10.5" ry="13.5"/><g fill="#fff"><circle cx="55.5" cy="69.5" r="4"/><circle cx="97.5" cy="69.5" r="4"/><circle cx="63" cy="81" r="2"/><circle cx="105" cy="81" r="2"/></g></g>
+<path class="b-smile-eyes" d="M48 79q11-16 22 0M90 79q11-16 22 0"/><path class="b-dizzy" d="M51 67l16 16m0-16l-16 16M93 67l16 16m0-16l-16 16"/>
+<path class="b-mouth" d="M73 91q7 7 14 0"/><path class="b-grin" d="M70 89h20q-1 12-10 12t-10-12z"/><ellipse class="b-wow" cx="80" cy="95" rx="5" ry="6"/></g></g>
+<g class="b-arm r"><path d="M109 136Q128 140 138 128" stroke="url(#b-su${n})"/><circle cx="144" cy="121" r="10.5" fill="url(#b-sh${n})"/></g></g></svg>`;
 
 const root = el('div');
 root.id = 'bot';
 root.innerHTML = `<div class="b-bubble" role="status" hidden><p></p><div class="b-row"></div></div>
-<button class="b-launch" type="button" aria-label="Open ChanBot, the portfolio robot" aria-expanded="false">${art}</button>
+<button class="b-launch" type="button" aria-label="Open ChanBot, the portfolio robot" aria-expanded="false">${art(1)}</button>
 <section class="b-panel" role="dialog" aria-label="ChanBot" hidden>
-<div class="b-top"><button class="b-pet" type="button" aria-label="Tap the robot">${art}</button><div><b>ChanBot</b><p>Ask me about Chanboth</p></div>
+<div class="b-top"><button class="b-pet" type="button" aria-label="Tap the robot">${art(2)}</button><div><b>ChanBot</b><p>Ask me about Chanboth</p></div>
 <button class="b-close" type="button" aria-label="Close ChanBot"><svg viewBox="0 0 24 24" width="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>
 <div class="b-log" role="log" aria-live="polite" tabindex="0" aria-label="Chat"></div>
 <div class="b-row b-quick"></div>
