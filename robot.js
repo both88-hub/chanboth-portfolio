@@ -384,5 +384,5 @@ setTimeout(() => {
   mood('happy', 2500);
   if (innerWidth < 681) { speak('Hi! Tap me.', [], 6000); return bubble.classList.add('side'); } // small, so it covers no buttons
   speak("Hi, I'm ChanBot. Want a quick tour?", [['Take a tour', () => tour(0)], ['Ask me', openChat]], 9000);
-}, 2200);
+}, 4600); // after the opening flight
 })();

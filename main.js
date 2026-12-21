@@ -15,9 +15,35 @@ $('list').innerHTML=skills.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`)
 const bookingLive=false;
 if(bookingLive)$('booking').innerHTML='<a class="btn small" href="https://sg-youth-ambassador-booking.vercel.app" target="_blank" rel="noopener">Visit website</a>';
 
-// Poster: the screenshots move a little with the mouse
-if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){const p=$('poster'),s=[...p.querySelectorAll('.shot')];
- p.onpointermove=e=>{const x=e.clientX/innerWidth-.5;s.forEach(i=>i.style.translate=`${x*i.dataset.d}px 0`)};p.onpointerleave=()=>s.forEach(i=>i.style.translate='')}
+// Poster: the project pictures fly out from behind the portrait, circle around it once and settle.
+// Scrolling makes them circle again, and the mouse moves them a little. People who turn off motion see them still.
+if(matchMedia('(prefers-reduced-motion:no-preference)').matches){
+ const INTRO=3200; // length of the opening flight, in milliseconds
+ const SCROLL=.8;  // how much of a circle they make while the poster scrolls away
+ const poster=$('poster'),TAU=Math.PI*2,shots=[...poster.querySelectorAll('.shot')].map((n,i)=>({n,i,far:+n.dataset.d}));
+ let W,H,time=0,last=0,ready=false,visible=true,running=false,mouse=0,mx=0,sp=0;
+ const measure=()=>{W=poster.clientWidth;H=poster.clientHeight;const me=poster.querySelector('.me'),chin=me.offsetTop+me.offsetHeight*.59;for(const s of shots){
+  s.x=s.n.offsetLeft+s.n.offsetWidth/2-W/2;s.y=s.n.offsetTop+s.n.offsetHeight/2; // resting place, measured from the portrait
+  s.r=Math.max(Math.abs(s.x)*1.06,s.n.offsetWidth/2+W*.17);s.a=TAU-Math.acos(s.x/s.r);s.low=Math.max(chin+H*.04+s.n.offsetHeight*.4,s.y)}};
+ const draw=now=>{if(!visible){running=false;return}
+  const dt=Math.min(now-last,50);last=now;if(ready)time+=dt;
+  const k=1-Math.exp(-dt/110);mx+=(mouse-mx)*k;sp+=(Math.min(1,Math.max(0,scrollY/H))-sp)*k;
+  for(const s of shots){
+   const t=Math.min(1,Math.max(0,(time-s.i*110)/(INTRO-330))),turn=1-Math.pow(1-t,3),out=1-Math.pow(1-Math.min(1,t*2.6),3);
+   const a=s.a-TAU*(1-turn)+TAU*SCROLL*sp,sin=Math.sin(a),up=(sin-Math.sin(s.a))/(1-Math.sin(s.a)),low=up>0?1-Math.pow(1-up,3.5):up,calm=turn*turn;
+   const x=s.r*Math.cos(a)*out-s.x+mx*s.far*calm,y=(s.low-s.y)*low*out+(H*.62-s.y)*(1-out)+Math.sin(time/1500+s.i*1.7)*5*calm;
+   s.n.style.translate=x.toFixed(2)+'px '+y.toFixed(2)+'px';
+   s.n.style.scale=((.15+.85*out)*(1-.2*Math.max(0,low))).toFixed(4);
+   s.n.style.zIndex=sin>0&&out>.6?2:''; // in front of the portrait on the near side, behind it on the far side
+   s.n.style.opacity=Math.min(1,t*9)}
+  requestAnimationFrame(draw)};
+ const start=()=>{if(running)return;running=true;last=performance.now();requestAnimationFrame(draw)};
+ measure();addEventListener('resize',measure);
+ new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)start()}).observe(poster);
+ if(matchMedia('(hover:hover)').matches){poster.onpointermove=e=>mouse=e.clientX/innerWidth-.5;poster.onpointerleave=()=>mouse=0}
+ // Begin when the pictures have loaded, or after 2.5 seconds on a slow connection
+ Promise.race([Promise.all([...poster.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,2500))]).then(()=>{measure();ready=true});
+}
 
 $('copy').onclick=async e=>{try{await navigator.clipboard.writeText('hengchanboth88@gmail.com');e.target.textContent='Copied'}catch{e.target.textContent='Select the address above'}};
 }

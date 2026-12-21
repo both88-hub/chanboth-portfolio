@@ -20,7 +20,7 @@ nav{display:flex;justify-content:space-between;align-items:center;padding-block:
 .poster{position:relative;height:clamp(400px,47vw,640px);background:var(--blue);overflow:hidden}
 .poster h1{position:absolute;inset:clamp(18px,2.6vw,34px) 0 auto;text-align:center;color:#fff;font-size:min(13.4vw,206px);font-weight:700;line-height:1;letter-spacing:-.055em;white-space:nowrap}
 .me{position:absolute;left:50%;bottom:0;height:82%;width:auto;max-width:none;transform:translateX(-50%)}
-.shot{position:absolute;transition:translate .5s cubic-bezier(.2,.7,.2,1)}.shot img{width:100%;height:auto;border-radius:clamp(8px,1vw,14px);box-shadow:0 24px 50px #0b125a66}
+.shot{position:absolute;will-change:translate,scale}@media(scripting:enabled) and (prefers-reduced-motion:no-preference){.shot{opacity:0}}.shot img{width:100%;height:auto;border-radius:clamp(8px,1vw,14px);box-shadow:0 24px 50px #0b125a66}
 .l1{width:27%;left:-3%;bottom:-3%;rotate:5deg}.l2{width:31%;left:7%;bottom:22%;rotate:-6deg}
 .r1{width:31%;right:3%;bottom:20%;rotate:5deg}.r2{width:clamp(96px,14.5%,205px);right:15%;bottom:-13%;rotate:-7deg}.fone img{border:clamp(4px,.5vw,7px) solid var(--ink);border-radius:clamp(16px,2.2vw,32px)}
 .intro{display:flex;justify-content:space-between;align-items:center;gap:24px 48px;padding-block:clamp(24px,2.6vw,36px)}.intro p{font-size:clamp(19px,1.9vw,24px);line-height:1.4;max-width:31em;letter-spacing:-.01em}.intro .acts{flex:none}
