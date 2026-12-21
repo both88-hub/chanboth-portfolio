@@ -79,8 +79,10 @@ dialog{border:0;padding:0;border-radius:22px;overflow:hidden;width:min(94vw,1240
 .lap{transition:translate var(--move),scale var(--move),opacity .4s}
 .lid{position:relative;aspect-ratio:3/2;width:92%;margin-inline:auto;overflow:hidden;background:var(--ink);border:clamp(7px,.9vw,13px) solid var(--ink);border-bottom-width:clamp(9px,1.2vw,18px);border-radius:clamp(14px,1.6vw,24px) clamp(14px,1.6vw,24px) 0 0;box-shadow:0 34px 70px #0004}
 .base{position:relative;height:clamp(9px,1.2vw,18px);background:linear-gradient(#eef0f5,#aab0c0);border-radius:3px 3px 16px 16px;box-shadow:0 22px 40px #0003}.base::after{content:"";position:absolute;left:42%;right:42%;top:0;height:45%;background:#8f96a8;border-radius:0 0 8px 8px}
+/* The laptop and the phone keep their own layers, so the phone and its frame always stay in front */
+.lid,.cell{isolation:isolate}.cell{z-index:1}.order{z-index:2;pointer-events:none}
 /* Every slide fills the whole screen. The new one fades in on top of the last one, so fast scrolling can never show parts of several projects */
-.slide{position:absolute;inset:0;overflow:hidden;background:var(--ink);opacity:0;will-change:opacity}.slide.was{opacity:1;z-index:1}.slide.on{opacity:1;z-index:2;animation:come .4s ease-out}@keyframes come{from{opacity:0}}
+.slide{position:absolute;inset:0;overflow:hidden;background:var(--ink);opacity:0;will-change:opacity}.slide.was{opacity:1;z-index:1}.slide.on{opacity:1;z-index:2;animation:come .65s cubic-bezier(.3,.6,.2,1)}.slide.on img{animation:settle .9s cubic-bezier(.2,.7,.1,1)}@keyframes come{from{opacity:0}}@keyframes settle{from{scale:1.07}}
 .slide img{width:100%;height:100%;object-fit:cover;object-position:top}.slide img.tall{height:auto;will-change:transform}
 .cell{position:absolute;right:-2%;bottom:-7%;width:23%;aspect-ratio:360/740;overflow:hidden;background:var(--ink);border:clamp(4px,.5vw,7px) solid var(--ink);border-radius:clamp(16px,2.2vw,32px);box-shadow:0 26px 50px #0005;transform-origin:50% 100%;transition:translate var(--move),scale var(--move),opacity .4s}
 [data-on=lms] .cell{translate:0 60%;scale:.8;opacity:0}
@@ -97,4 +99,4 @@ dialog{border:0;padding:0;border-radius:22px;overflow:hidden;width:min(94vw,1240
  .stage>.tint{display:block}
  .cell{bottom:-5%}[data-on=fash] .cell{scale:1.36}
 }
-@media(prefers-reduced-motion:reduce){#work .slide{animation:none}}
+@media(prefers-reduced-motion:reduce){#work .slide,#work .slide img{animation:none}}

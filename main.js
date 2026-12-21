@@ -53,11 +53,18 @@ if(matchMedia('(prefers-reduced-motion:no-preference)').matches){
  // Prepare all pictures a little before the section arrives, so no picture has to load in the middle of a scroll
  new IntersectionObserver((e,o)=>{if(e[0].isIntersecting&&!ready){ready=true;o.disconnect();[...work.querySelectorAll('.stage img')].reduce((q,i)=>q.then(()=>{i.loading='eager';return i.decode().catch(()=>{})}),Promise.resolve())}},{rootMargin:'900px'}).observe(work);
  const tints=[work,work.querySelector('.stage')].flatMap(box=>ids.map(k=>{const d=document.createElement('div');d.className='tint '+k;box.prepend(d);return d}));
+ // On each new project the laptop pops up first, then the phone. When someone scrolls fast past many projects, nothing pops
+ const lap=work.querySelector('.lap'),cell=work.querySelector('.cell');let pops=[],changed=0;
+ const pop=id=>{const quick=performance.now()-changed<300;changed=performance.now();pops.forEach(a=>a.cancel());pops=[];
+  if(still||quick||id=='fash')return;
+  const up='cubic-bezier(.2,1.25,.4,1)';
+  pops.push(lap.animate([{transform:'none',easing:'ease-in-out'},{transform:'translateY(7%) scale(.92)',offset:.28,easing:up},{transform:'none'}],800));
+  if(id!='lms')pops.push(cell.animate([{easing:'ease-in'},{opacity:0,transform:'translateY(24%) scale(.8)',offset:.18},{opacity:0,transform:'translateY(24%) scale(.8)',offset:.48,easing:up},{opacity:1,transform:'none'}],1150))};
  const update=()=>{queued=false;
   const line=innerHeight*(wide.matches?.5:.72),box=posts.map(p=>p.getBoundingClientRect());
   if(box[0].top>innerHeight*1.5||box.at(-1).bottom<-innerHeight)return;
   let n=box.findIndex(b=>b.bottom>line);if(n<0)n=posts.length-1;
-  if(n!=on){on=n;work.dataset.on=ids[n];for(const d of tints)d.classList.toggle('on',d.classList[1]==ids[n]);
+  if(n!=on){if(on>=0)pop(ids[n]);on=n;work.dataset.on=ids[n];for(const d of tints)d.classList.toggle('on',d.classList[1]==ids[n]);
    for(const s of slides)if(s.dataset.for==ids[n]&&!s.classList.contains('on')){ // the last picture stays below until the new one covers it
     for(const o of s.parentNode.children){o.classList.toggle('was',o.classList.contains('on'));o.classList.remove('on')}
     s.classList.remove('was');s.classList.add('on')}
