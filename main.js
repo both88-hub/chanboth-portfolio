@@ -55,7 +55,7 @@ if(matchMedia('(prefers-reduced-motion:no-preference)').matches){
  const tints=[work,work.querySelector('.stage')].flatMap(box=>ids.map(k=>{const d=document.createElement('div');d.className='tint '+k;box.prepend(d);return d}));
  // Everything on the laptop and phone follows one number, "at": 0 is the start of the first project, 1.5 the middle of the second.
  // Long pages scroll inside the screens, then the next project follows from below, like one long page.
- const gear=work.querySelector('.gear'),EDGE=.15; // how close to the next project the change begins
+ const gear=work.querySelector('.gear'),cell=work.querySelector('.cell'),EDGE=.15; // how close to the next project the change begins
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),put=(e,v)=>{if(e.was!=v)e.style.transform=e.was=v};
  let at=0,want=0,idle=true,timer,last=0;
  const draw=()=>{
@@ -64,7 +64,8 @@ if(matchMedia('(prefers-reduced-motion:no-preference)').matches){
    s.style.visibility=Math.abs(pos)<1?'':'hidden';
    if(Math.abs(pos)<1){put(s,`translateY(${(pos*100).toFixed(3)}%)`);
     const i=s.firstElementChild;if(i.className=='tall'&&!still)put(i,`translateY(${(-clamp((at-k-.4)/(.6-EDGE),0,1)*(1-s.clientHeight/i.offsetHeight)*100).toFixed(3)}%)`)}}
-  gear.style.setProperty('--a',clamp(strip,0,1).toFixed(3)); // the phone appears with the second project
+  const rise=(1-Math.cos(clamp((at-1+EDGE)/.55,0,1)*Math.PI))/2; // the phone comes up from the bottom to the laptop with the second project
+  cell.style.visibility=rise?'':'hidden';gear.style.setProperty('--a',rise.toFixed(4));
   gear.style.setProperty('--e',clamp(strip-3,0,1).toFixed(3))}; // and moves to the middle for the last one
  const update=now=>{queued=false;
   const line=innerHeight*(wide.matches?.5:.72),box=posts.map(p=>p.getBoundingClientRect());
