@@ -472,11 +472,19 @@ const hints = [
   ['#skills', 'Hiring? I can compare a job ad with these skills.', ['Check a job', () => { openChat(); ask('Check a job match'); }]]
 ];
 const seen = new IntersectionObserver(es => es.forEach(e => {
-  if (innerWidth < 681 || !e.isIntersecting || step >= 0 || !panel.hidden || !bubble.hidden || document.querySelector('dialog[open]')) return;
-  seen.unobserve(e.target);
   const h = hints.find(([s]) => e.target.matches(s));
-  mood('happy');
-  speak(h[1], h[2] ? [h[2]] : [], 6500);
+  if (!e.isIntersecting) {
+    clearTimeout(h.wait);
+    if (!bubble.hidden && bubble.querySelector('p').textContent == h[1]) hush(); // the visitor moved on, so this hint is old
+    return;
+  }
+  clearTimeout(h.wait);
+  h.wait = setTimeout(() => { // wait until the visitor stops here, not when they only scroll past
+    if (h.shown || innerWidth < 681 || step >= 0 || !panel.hidden || !bubble.hidden || document.querySelector('dialog[open]')) return;
+    h.shown = true;
+    mood('happy');
+    speak(h[1], h[2] ? [h[2]] : [], 6500);
+  }, 900);
 }), { threshold: .55 });
 hints.forEach(([s]) => { const n = document.querySelector(s); if (n) seen.observe(n); });
 setTimeout(() => {
