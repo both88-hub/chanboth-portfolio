@@ -147,6 +147,10 @@ const tour = i => {
   }
   go(p.node);
   mood('happy');
+  if (innerWidth < 681) { // phones: a small strip, so the project text stays readable
+    speak(`${i + 1} of ${projects.length}`, [[i < projects.length - 1 ? 'Next' : 'Finish', () => tour(i + 1)], ['Stop', endTour]], 0);
+    return bubble.classList.add('side');
+  }
   speak(`${i + 1} of ${projects.length}: ${p.name}. ${p.made ? p.made + '. ' : ''}Built with ${list(p.tech.slice(0, 3))}.`,
     [[i < projects.length - 1 ? 'Next' : 'Finish', () => tour(i + 1)], ...(p.open ? [[p.open.textContent, () => p.open.click()]] : []), ['Stop', endTour]], 0);
 };

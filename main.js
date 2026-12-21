@@ -45,5 +45,24 @@ if(matchMedia('(prefers-reduced-motion:no-preference)').matches){
  Promise.race([Promise.all([...poster.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,2500))]).then(()=>{measure();ready=true});
 }
 
+// Projects showcase: finds the project in view, changes the laptop, phone and colours, and scrolls the long pictures
+{
+ const work=$('work'),posts=[...work.querySelectorAll('.post')],ids=posts.map(p=>p.classList[1]),slides=[...work.querySelectorAll('.slide')],dots=work.querySelector('.dots'),wide=matchMedia('(min-width:961px)');
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let on=-1,queued=false;
+ dots.append(...posts.map((p,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Show '+p.querySelector('h3').textContent);b.onclick=()=>p.scrollIntoView({behavior:still?'auto':'smooth',block:wide.matches?'center':'start'});return b}));
+ const update=()=>{queued=false;
+  const line=innerHeight*(wide.matches?.5:.72),box=posts.map(p=>p.getBoundingClientRect());
+  if(box[0].top>innerHeight*1.5||box.at(-1).bottom<-innerHeight)return;
+  let n=box.findIndex(b=>b.bottom>line);if(n<0)n=posts.length-1;
+  if(n!=on){on=n;work.dataset.on=ids[n];
+   for(const s of slides){const k=ids.indexOf(s.dataset.for);s.classList.toggle('on',k==n);s.classList.toggle('past',k<n)}
+   [...dots.children].forEach((d,i)=>i==n?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'))}
+  const done=Math.min(1,Math.max(0,(line-box[n].top)/box[n].height));
+  if(!still)for(const s of slides)if(s.classList.contains('on')){const i=s.firstElementChild;if(i.className=='tall')i.style.transform=`translateY(${-Math.max(0,i.offsetHeight-s.offsetHeight)*Math.min(1,Math.max(0,(done-.3)/.7))}px)`}};
+ const ask=()=>{if(!queued){queued=true;requestAnimationFrame(update)}};
+ addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);update();
+ if(on<0){on=0;slides.forEach(s=>s.classList.toggle('on',s.dataset.for==ids[0]));dots.firstElementChild.setAttribute('aria-current','true')}
+}
+
 $('copy').onclick=async e=>{try{await navigator.clipboard.writeText('hengchanboth88@gmail.com');e.target.textContent='Copied'}catch{e.target.textContent='Select the address above'}};
 }

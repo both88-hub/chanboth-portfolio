@@ -37,7 +37,7 @@
 /* Speech bubble and small buttons */
 .b-bubble{position:absolute;right:0;bottom:calc(100% + 10px);width:max-content;max-width:min(300px,calc(100vw - 40px));background:#fff;color:var(--ink);border-radius:22px 22px 6px 22px;box-shadow:0 0 0 1px #1a20501f,0 12px 32px #1a205033;padding:14px 16px;animation:b-in .3s cubic-bezier(.2,.7,.2,1)}
 .b-bubble p{font-weight:500}
-.b-bubble.side{right:calc(100% + 8px);bottom:26px;padding:8px 14px;border-radius:18px 18px 6px 18px}
+.b-bubble.side{right:calc(100% + 8px);bottom:14px;padding:8px 10px 8px 16px;min-height:44px;border-radius:26px 26px 6px 26px;display:flex;align-items:center;gap:12px}.b-bubble.side p{white-space:nowrap;padding-right:4px}.b-bubble.side .b-row{margin:0;flex-wrap:nowrap}
 .b-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .b-chip{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:6px 16px;border:0;border-radius:99px;background:#e9ebfb;color:#2b38a8;cursor:pointer;transition:background .2s}
 .b-chip:hover{background:var(--blue);color:#fff}
