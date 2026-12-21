@@ -3,7 +3,7 @@
 html{scroll-behavior:smooth;scroll-padding-top:80px}
 body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p,ul,dl,dd{margin:0}img,svg{display:block;max-width:100%}a{color:inherit;text-underline-offset:4px}
-.wrap{max-width:1180px;margin-inline:auto;padding-inline:max(4vw,20px)}
+.wrap{max-width:max(1180px,min(68vw,1400px));margin-inline:auto;padding-inline:clamp(20px,4vw,51px)}
 section{padding-block:clamp(56px,8vw,112px)}
 h1{font-size:clamp(38px,5.6vw,68px);font-weight:600;line-height:1.05;letter-spacing:-.035em;text-wrap:balance}
 h2{font-size:clamp(30px,4vw,46px);font-weight:600;line-height:1.1;letter-spacing:-.03em}
@@ -23,7 +23,11 @@ nav{display:flex;justify-content:space-between;align-items:center;padding-block:
 .shot{position:absolute;will-change:translate,scale}@media(scripting:enabled) and (prefers-reduced-motion:no-preference){.shot{opacity:0}}.shot img{width:100%;height:auto;border-radius:clamp(8px,1vw,14px);box-shadow:0 24px 50px #0b125a66}
 .l1{width:27%;left:-3%;bottom:-3%;rotate:5deg}.l2{width:31%;left:7%;bottom:22%;rotate:-6deg}
 .r1{width:31%;right:3%;bottom:20%;rotate:5deg}.r2{width:clamp(96px,14.5%,205px);right:15%;bottom:-13%;rotate:-7deg}.fone img{border:clamp(4px,.5vw,7px) solid var(--ink);border-radius:clamp(16px,2.2vw,32px)}
-.intro{display:flex;justify-content:space-between;align-items:center;gap:24px 48px;padding-block:clamp(24px,2.6vw,36px)}.intro p{font-size:clamp(19px,1.9vw,24px);line-height:1.4;max-width:31em;letter-spacing:-.01em}.intro .acts{flex:none}
+/* About me, under the poster */
+.intro{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(36px,4vw,60px) clamp(32px,5vw,80px);padding-block:clamp(30px,3.4vw,60px) clamp(48px,5.5vw,88px)}
+.who h2{font-size:clamp(34px,4.1vw,64px);line-height:1.04;letter-spacing:-.04em;text-wrap:balance}.who .acts{margin-top:clamp(20px,2.2vw,32px)}
+.intro>p{font-size:clamp(18px,1.55vw,22px);line-height:1.55;color:var(--soft);max-width:30em;padding-top:.3em}
+.facts{grid-column:1/-1;margin:0!important;gap:24px 32px}.facts>div{border-top:3px solid var(--blue);padding-top:16px}.facts dt{font-size:16px;font-weight:500;color:var(--blue);margin-bottom:4px}.facts dd{font-size:clamp(17px,1.35vw,20px);font-weight:600;line-height:1.35;color:var(--ink)}
 
 .head{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:12px 40px;align-items:end;margin-bottom:clamp(28px,4vw,48px)}.head p{color:var(--soft);font-size:18px}
 
@@ -45,11 +49,15 @@ dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 32px;marg
 dialog{border:0;padding:0;border-radius:22px;overflow:hidden;width:min(94vw,1240px);height:min(92dvh,900px);max-width:none;max-height:none;background:#fff}dialog.tall{width:min(94vw,430px)}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#14161cb8}
 .dbar{display:flex;align-items:center;gap:16px;padding:8px 10px 8px 20px;border-bottom:1px solid var(--line)}.dbar b{margin-right:auto}#view{flex:1;background:#f5f6f8}#view iframe{border:0;width:100%;height:100%;display:block}
 @media(max-width:960px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:680px){nav div{gap:18px}nav a:nth-child(3):not(.btn){display:none}.logo{font-size:17px}.head{grid-template-columns:minmax(0,1fr)}.intro{flex-direction:column;align-items:flex-start}.poster{height:112vw}.poster h1{font-size:14vw;top:22px}.me{height:74%}.l1{width:56%;left:-16%;bottom:4%}.l2{width:62%;left:-9%;bottom:48%}.r1{width:62%;right:-12%;bottom:46%}.r2{width:27%;right:3%;bottom:-4%}}
+@media(max-width:680px){nav div{gap:18px}nav a:nth-child(3):not(.btn){display:none}.logo{font-size:17px}.head{grid-template-columns:minmax(0,1fr)}.intro{grid-template-columns:minmax(0,1fr);gap:22px}.facts{margin-top:14px!important;gap:22px 18px}.poster{height:112vw}.poster h1{font-size:14vw;top:22px}.me{height:74%}.l1{width:56%;left:-16%;bottom:4%}.l2{width:62%;left:-9%;bottom:48%}.r1{width:62%;right:-12%;bottom:46%}.r2{width:27%;right:3%;bottom:-4%}}
 @media(max-width:420px){nav div a:nth-child(2):not(.btn){display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 
 .r1{right:9%;bottom:21%}.r2{right:1.5%;bottom:-14%}
+@media(min-width:961px) and (max-width:1400px){.intro>p{padding-right:72px}}
+/* Computers: everything in the poster is sized from its height (--h), so the name stays clear and the buttons below fit on the screen */
+@media(min-width:961px){.poster{--h:clamp(400px,min(47vw,100svh - 310px),640px);height:var(--h)}.poster h1{font-size:min(13.4vw,calc(var(--h)*.322))}
+.shot.l1{width:calc(var(--h)*.573);left:calc(50% - var(--h)*1.14)}.shot.l2{width:calc(var(--h)*.66);left:calc(50% - var(--h)*.94)}.shot.r1{width:calc(var(--h)*.66);right:calc(50% - var(--h)*.906)}.shot.r2{width:calc(var(--h)*.308);right:calc(50% - var(--h)*1.063)}}
 @media(max-width:680px){.l2{bottom:38%}.r1{right:-8%;bottom:36%}.r2{right:3%;bottom:-4%}}
 
 /* Projects: a scrolling showcase. Each project has a background (--bg) and a text colour (--fg). */

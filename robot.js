@@ -159,12 +159,13 @@ const later = window.requestIdleCallback || (f => setTimeout(f, 300));
 document.readyState == 'complete' ? later(load3D) : addEventListener('load', () => later(load3D));
 
 /* ---------- Voice ---------- */
-let voice = false;
+let voice = false, wantVoice = true; // the voice starts when the visitor opens the chat, until they turn it off
 const voiceButton = q('.b-voice');
 if (!window.speechSynthesis) voiceButton.hidden = true;
+let speech; // kept here, or some browsers forget to say when the talking ends
 const speakAloud = text => {
   if (!voice) return robot?.talk(Math.min(2600, 500 + text.length * 22));
-  const u = new SpeechSynthesisUtterance(text);
+  const u = speech = new SpeechSynthesisUtterance(text);
   u.lang = 'en-US'; u.pitch = 1.35; u.rate = 1.03;
   u.onstart = () => robot?.talk(60000);
   u.onend = u.onerror = () => robot?.talk(0);
@@ -174,9 +175,10 @@ const speakAloud = text => {
 const setVoice = on => {
   voice = on;
   voiceButton.setAttribute('aria-pressed', on);
+  voiceButton.title = on ? 'Turn voice off' : 'Turn voice on';
   if (!on) { speechSynthesis.cancel(); robot?.talk(0); }
 };
-voiceButton.onclick = () => { setVoice(!voice); if (voice) { mood('happy'); say(['Voice on. Now you can hear me!']); } };
+voiceButton.onclick = () => { setVoice(wantVoice = !voice); if (voice) { mood('happy'); say(['Voice on. Now you can hear me!']); } };
 
 /* ---------- Speech bubble ---------- */
 const chip = (text, fn) => { const b = el('button', 'b-chip', text); b.type = 'button'; b.onclick = () => fn(); return b; };
@@ -254,7 +256,12 @@ function openChat() {
   place();
   launch.setAttribute('aria-expanded', 'true');
   mood('happy', 1800);
-  if (!met) {
+  if (window.speechSynthesis) {
+    setVoice(wantVoice);
+    if (voice) speechSynthesis.speak(new SpeechSynthesisUtterance('')); // iPhones only allow a voice that starts inside the click
+  }
+  if (met) speakAloud('Welcome back!');
+  else {
     met = true;
     say(["Hi, I'm ChanBot! I know Chanboth's projects, skills and experience.", 'HR tip: paste a job ad here and I will compare it with the skills on this page.']);
   }
@@ -326,7 +333,7 @@ function answer(raw) {
   const feel = show.find(([, m, , r]) => has(r));
   if (feel) { mood(feel[1], feel[2]); return say([feel[4]]); }
   if (has(/\b(bad|stupid|ugly|hate|boring|useless|dumb)\b/)) { mood('sad', 3600); return say(['Oh, that makes me sad. Tell Chanboth what I should do better.'], reach); }
-  if (has(/\bvoice\b|read (it )?aloud|say something|(speak|talk) to me/) && window.speechSynthesis) { setVoice(true); mood('happy'); return say(['Voice on. Now you can hear me! Tap the speaker button to turn it off.']); }
+  if (has(/\bvoice\b|read (it )?aloud|say something|(speak|talk) to me/) && window.speechSynthesis) { setVoice(wantVoice = true); mood('happy'); return say(['Voice on. Now you can hear me! Tap the speaker button to turn it off.']); }
   if (has(/what time|time is it|clock/)) { mood('wink'); return say(['In Phnom Penh it is ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Phnom_Penh' }) + ' now.']); }
   const sum = t.match(/^(?:what(?:'s| is)|calculate|how much is)?\s*(-?\d+(?:\.\d+)?)\s*([-+*x×/÷]|plus|minus|times|divided by)\s*(-?\d+(?:\.\d+)?)\s*[=?]*$/);
   if (sum) {
@@ -394,7 +401,7 @@ function answer(raw) {
   if (has(/cute|cool|smart|nice|great|awesome|wow/)) { mood('love', 3000); return say(['Thank you! My lights are blushing.']); }
   if (has(/\b(bye|goodbye|see you)\b/)) { mood('happy'); return say(['Bye! Come back soon.']); }
   if (has(/^(hi|hey|hello|yo|good (morning|afternoon|evening))\b|^(សួស្ដី|សួស្តី|ជំរាបសួរ|你好)/)) { mood('happy', 2200); return say(['Hello! Do you want to see the projects, or check a job match?'], [['Projects', () => ask('Show me the projects')], ['Job match', () => ask('Check a job match')]]); }
-  if (has(/who|about|chanboth|tell me/)) return say([document.querySelector('.intro p').textContent.replace('I build', 'Chanboth builds').replace(/^Full/, 'Chanboth is a full')], [['Projects', () => ask('Show me the projects')], ['Experience', () => ask('What is the work experience?')]]);
+  if (has(/who|about|chanboth|tell me/)) return say(['Chanboth is a full stack developer in Phnom Penh. ' + document.querySelector('.intro>p').textContent.replace('I build', 'Chanboth builds')], [['Projects', () => ask('Show me the projects')], ['Experience', () => ask('What is the work experience?')]]);
   mood('wow', 1500);
   say(["I don't know that yet. I can help with projects, skills, experience and contact."], [['Projects', () => ask('Show me the projects')], ['Skills', () => ask('What are the skills?')], reach[0]]);
 }
