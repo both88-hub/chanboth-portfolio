@@ -84,6 +84,7 @@ root.innerHTML = `<div class="b-bubble" role="status" hidden><p></p><div class="
 <button class="b-launch" type="button" aria-label="Open ChanBot, the portfolio robot" aria-expanded="false">${art(1)}</button>
 <section class="b-panel" role="dialog" aria-label="ChanBot" hidden>
 <div class="b-top"><button class="b-pet" type="button" aria-label="Tap the robot">${art(2)}</button><div><b>ChanBot</b><p>Ask me about Chanboth</p></div>
+<button class="b-voice" type="button" aria-label="Voice" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path class="b-waves" d="M15.5 9.5q2 2.5 0 5M18 7q4 5 0 10"/><path class="b-mute" d="M16 9.5l5 5m0-5l-5 5"/></svg></button>
 <button class="b-close" type="button" aria-label="Close ChanBot"><svg viewBox="0 0 24 24" width="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>
 <div class="b-log" role="log" aria-live="polite" tabindex="0" aria-label="Chat"></div>
 <div class="b-row b-quick"></div>
@@ -92,27 +93,90 @@ document.body.append(root);
 const q = s => root.querySelector(s);
 const launch = q('.b-launch'), panel = q('.b-panel'), log = q('.b-log'), bubble = q('.b-bubble'), input = q('textarea');
 
-/* ---------- Moods, and eyes that follow the visitor ---------- */
-let moodTimer;
-const mood = (m, ms = 1600) => { clearTimeout(moodTimer); root.dataset.mood = m; moodTimer = setTimeout(() => root.dataset.mood = '', ms); };
+/* ---------- Feelings, and eyes that follow the visitor ---------- */
+let robot = null; // the 3D body, once it has loaded
+const flat = { love: 'happy', excited: 'happy', dance: 'happy', cool: 'happy', wink: 'happy', sad: 'wow', sleep: 'think' }; // for the flat drawing
+let moodTimer, asleep = false;
+const mood = (m, ms = 1600) => {
+  clearTimeout(moodTimer);
+  asleep = m == 'sleep';
+  root.dataset.mood = flat[m] ?? m;
+  robot?.feel(m);
+  if (m != 'sleep') moodTimer = setTimeout(() => { root.dataset.mood = ''; robot?.feel(''); }, ms);
+};
 const looks = [...root.querySelectorAll('.b-look')];
-const look = (x, y) => looks.forEach(g => {
-  const r = g.ownerSVGElement.getBoundingClientRect();
-  if (!r.width) return;
-  const dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height * .42), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 160);
-  g.style.transform = `translate(${dx / d * k * 8}px,${dy / d * k * 6}px)`;
-});
-let frame;
-addEventListener('pointermove', e => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => look(e.clientX, e.clientY)); }, { passive: true });
-addEventListener('pointerdown', e => look(e.clientX, e.clientY), { passive: true });
+const look = (x, y) => {
+  if (robot) {
+    const r = robot.canvas.getBoundingClientRect(), side = v => Math.max(-1, Math.min(1, v));
+    return robot.look(side((x - r.left - r.width / 2) / (innerWidth * .4)), side((y - r.top - r.height * .4) / (innerHeight * .4)));
+  }
+  looks.forEach(g => {
+    const r = g.ownerSVGElement.getBoundingClientRect();
+    if (!r.width) return;
+    const dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height * .42), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 160);
+    g.style.transform = `translate(${dx / d * k * 8}px,${dy / d * k * 6}px)`;
+  });
+};
+// The robot falls asleep when nobody moves for a while, and wakes up surprised
+let napTimer;
+const active = () => { clearTimeout(napTimer); if (asleep) mood('wow', 900); napTimer = setTimeout(() => mood('sleep'), 45000); };
+let frame, scrolled = scrollY;
+addEventListener('pointermove', e => { active(); cancelAnimationFrame(frame); frame = requestAnimationFrame(() => look(e.clientX, e.clientY)); }, { passive: true });
+addEventListener('pointerdown', e => { active(); look(e.clientX, e.clientY); }, { passive: true });
+addEventListener('keydown', active);
+addEventListener('scroll', () => { active(); robot?.busy(); if (robot && matchMedia('(hover:none)').matches) robot.look(-.5, scrollY > scrolled ? .7 : -.7); scrolled = scrollY; }, { passive: true });
+active();
 let pets = 0, petTimer;
 q('.b-pet').onclick = () => {
   pets++;
   clearTimeout(petTimer);
   petTimer = setTimeout(() => pets = 0, 2500);
-  if (pets == 6) { pets = 0; mood('dizzy', 2600); say(['Whoa, everything is spinning!']); }
-  else mood(pets % 2 ? 'happy' : 'wow', 1100);
+  if (pets == 6) { pets = 0; mood('dizzy', 3200); say(['Whoa, everything is spinning!']); }
+  else mood(['happy', 'wow', 'love', 'wink', 'excited'][pets - 1], 1500);
 };
+
+/* ---------- The 3D body: loads after the page, and moves between the corner and the chat window ---------- */
+const place = () => {
+  if (!robot) return;
+  const box = panel.hidden ? launch : q('.b-pet');
+  if (robot.canvas.parentNode != box) box.append(robot.canvas);
+  const w = robot.canvas.clientWidth, h = robot.canvas.clientHeight;
+  if (w && h) robot.size(w, h);
+};
+const load3D = async () => {
+  try {
+    const { build } = await import('./robot3d.js');
+    robot = build(calm);
+    root.classList.add('is3d');
+    place();
+    robot.start();
+    addEventListener('resize', place);
+    const dialog = document.getElementById('dlg');
+    new MutationObserver(() => robot.show(!dialog.open)).observe(dialog, { attributeFilter: ['open'] });
+  } catch { robot = null; root.classList.remove('is3d'); } // no 3D on this device: keep the drawing
+};
+const later = window.requestIdleCallback || (f => setTimeout(f, 300));
+document.readyState == 'complete' ? later(load3D) : addEventListener('load', () => later(load3D));
+
+/* ---------- Voice ---------- */
+let voice = false;
+const voiceButton = q('.b-voice');
+if (!window.speechSynthesis) voiceButton.hidden = true;
+const speakAloud = text => {
+  if (!voice) return robot?.talk(Math.min(2600, 500 + text.length * 22));
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.pitch = 1.35; u.rate = 1.03;
+  u.onstart = () => robot?.talk(60000);
+  u.onend = u.onerror = () => robot?.talk(0);
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+};
+const setVoice = on => {
+  voice = on;
+  voiceButton.setAttribute('aria-pressed', on);
+  if (!on) { speechSynthesis.cancel(); robot?.talk(0); }
+};
+voiceButton.onclick = () => { setVoice(!voice); if (voice) { mood('happy'); say(['Voice on. Now you can hear me!']); } };
 
 /* ---------- Speech bubble ---------- */
 const chip = (text, fn) => { const b = el('button', 'b-chip', text); b.type = 'button'; b.onclick = () => fn(); return b; };
@@ -174,10 +238,11 @@ const say = (lines, buttons = []) => queue = queue.then(async () => {
   lines.forEach(l => m.append(typeof l == 'string' ? el('p', '', l) : l));
   if (buttons.length) { const r = el('div', 'b-row'); r.append(...buttons.map(([t, f]) => chip(t, f))); m.append(r); }
   add(m);
+  speakAloud(lines.filter(l => typeof l == 'string').join(' '));
 });
 const ask = text => { add(el('div', 'b-msg mine', text.length > 300 ? text.slice(0, 300) + '…' : text)); mood('think', 700); answer(text); };
-q('.b-quick').append(chip('Take a tour', () => tour(0)), chip('Best project', () => ask('Which project should I see first?')),
-  chip('Check a job match', () => ask('Check a job match')), chip('Play a game', () => ask('Play a game')));
+q('.b-quick').append(chip('Take a tour', () => tour(0)), chip('Check a job match', () => ask('Check a job match')),
+  chip('Emotions', () => ask('Show me your emotions')), chip('Play a game', () => ask('Play a game')));
 
 let met = false;
 function openChat() {
@@ -186,6 +251,7 @@ function openChat() {
   panel.hidden = false;
   launch.hidden = true;
   root.classList.add('on');
+  place();
   launch.setAttribute('aria-expanded', 'true');
   mood('happy', 1800);
   if (!met) {
@@ -199,6 +265,8 @@ function closeChat(back = true) {
   panel.hidden = true;
   launch.hidden = false;
   root.classList.remove('on');
+  setVoice(false);
+  place();
   launch.setAttribute('aria-expanded', 'false');
   if (back) launch.focus();
 }
@@ -211,7 +279,7 @@ q('form').onsubmit = e => { e.preventDefault(); const t = input.value.trim(); if
 /* ---------- The brain ---------- */
 let topic = null; // the project we talked about last, so "open it" and "tell me more" work
 const actions = p => [['Show me', () => visit(p.node)], ...(p.open ? [[p.open.textContent, () => p.open.click()]] : []), ...(p.link ? [[p.link.textContent == 'Code' ? 'See the code' : 'Visit website', () => p.link.click()]] : [])];
-const tell = p => { topic = p; say([p.name + ': ' + p.about, ...(p.made ? [p.made + '.'] : []), 'Built with ' + list(p.tech) + '.'], actions(p)); };
+const tell = p => { topic = p; mood('wink', 1800); say([p.name + ': ' + p.about, ...(p.made ? [p.made + '.'] : []), 'Built with ' + list(p.tech) + '.'], actions(p)); };
 const reach = [['Copy email', copy], ['Open Telegram', () => document.querySelector('#contact a[href*="t.me"]').click()]];
 
 // Small spelling mistakes are corrected before the robot reads the question
@@ -230,7 +298,7 @@ const jokes = ['Why do robots never panic? We have nerves of steel.', 'I told Ch
 const match = text => {
   const { yes, no } = findSkills(text), total = yes.length + no.length;
   if (!total) return say(["I couldn't find any technical skills in that text. Try the requirements part of the job ad."]);
-  mood(yes.length >= no.length ? 'happy' : 'wow', 2500);
+  mood(yes.length >= no.length * 2 ? 'excited' : yes.length >= no.length ? 'happy' : 'think', 2800);
   const bar = el('div', 'b-bar');
   bar.append(el('i'));
   bar.firstChild.style.width = yes.length / total * 100 + '%';
@@ -239,6 +307,14 @@ const match = text => {
     'I only compare skill names, so please look at the projects too.'], reach);
 };
 
+// name on the button, feeling, how long, words that ask for it, reply
+const show = [
+  ['Dance', 'dance', 6000, /\bdanc(e|ing)\b/, 'Watch this!'], ['Happy', 'happy', 3000, /be happy|smile/, 'I am always happy to meet someone new.'],
+  ['Excited', 'excited', 3000, /excited|\bjump\b/, 'Yes! Let us go!'], ['Love', 'love', 3500, /love you|\bheart\b|\bhug\b/, 'Aww! I like you too.'],
+  ['Surprised', 'wow', 2500, /surprised?/, 'Oh! I did not see that coming.'], ['Sad', 'sad', 4000, /be sad|\bcry\b/, 'Even robots have slow days.'],
+  ['Cool', 'cool', 4000, /be cool|sunglasses/, 'Deal with it.'], ['Dizzy', 'dizzy', 3500, /dizzy/, 'Whoa…'], ['Sleepy', 'sleep', 0, /sleep|good night|tired/, 'Good night. Move your mouse to wake me up.']
+];
+
 function answer(raw) {
   const t = fix(raw.toLowerCase()), has = r => r.test(t), s = findSkills(raw), n = s.yes.length + s.no.length;
   if (raw.length > 140 || n >= 4) return match(raw);
@@ -246,6 +322,19 @@ function answer(raw) {
     if (has(/how are you/)) return say(['All systems are green. How can I help?']);
     return say(["I'm ChanBot, a small robot written in JavaScript. I am not a big AI model. I look for skills and topics in your question and answer from this page."]);
   }
+  if (has(/emotion|feeling|\bmoods?\b|\bfaces?\b|expression/)) { mood('excited', 2400); return say(['I have many feelings. Pick one!'], show.map(([t, m, ms]) => [t, () => mood(m, ms)])); }
+  const feel = show.find(([, m, , r]) => has(r));
+  if (feel) { mood(feel[1], feel[2]); return say([feel[4]]); }
+  if (has(/\b(bad|stupid|ugly|hate|boring|useless|dumb)\b/)) { mood('sad', 3600); return say(['Oh, that makes me sad. Tell Chanboth what I should do better.'], reach); }
+  if (has(/\bvoice\b|read (it )?aloud|say something|(speak|talk) to me/) && window.speechSynthesis) { setVoice(true); mood('happy'); return say(['Voice on. Now you can hear me! Tap the speaker button to turn it off.']); }
+  if (has(/what time|time is it|clock/)) { mood('wink'); return say(['In Phnom Penh it is ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Phnom_Penh' }) + ' now.']); }
+  const sum = t.match(/^(?:what(?:'s| is)|calculate|how much is)?\s*(-?\d+(?:\.\d+)?)\s*([-+*x×/÷]|plus|minus|times|divided by)\s*(-?\d+(?:\.\d+)?)\s*[=?]*$/);
+  if (sum) {
+    const a = +sum[1], b = +sum[3], o = sum[2], v = /[+]|plus/.test(o) ? a + b : /^-$|minus/.test(o) ? a - b : /[*x×]|times/.test(o) ? a * b : a / b;
+    mood(isFinite(v) ? 'cool' : 'dizzy', 2600);
+    return say([isFinite(v) ? `${sum[1]} ${o} ${sum[3]} = ${+v.toFixed(6)}. Easy for a robot!` : 'Dividing by zero makes me dizzy!']);
+  }
+  if (has(/what can you do|your skills|help\b|can you (do|help)/)) return say(['I can give a tour, answer questions, compare a job ad, play tic-tac-toe, dance, show feelings, talk with a voice, do small sums and tell the time in Phnom Penh.'], [['Emotions', () => ask('Show me your emotions')], ['Dance', () => ask('Dance')], ['Take a tour', () => tour(0)]]);
   if (has(/job match|job ad|job description|compare|requirements/)) { input.focus(); return say(['Paste the job ad in the box below and press Send. I will find its skills and compare them with this page. The text stays in your browser.']); }
   if (has(/\b(games?|play|tic|bored|fun)\b/)) return game();
   if (has(/\btour\b|show me around|guide me/)) return say(['Follow me!']).then(() => setTimeout(() => tour(0), 500));
@@ -279,13 +368,13 @@ function answer(raw) {
     mood(s.yes.length ? 'happy' : 'think');
     return say(out, found.length ? found.map(p => [p.name, () => tell(p)]) : reach);
   }
-  if (has(/salary|\bpay\b|price|\brate\b|cost|availab|start date|when can|notice period|remote|relocate|\bage\b|how old|phone number|birthday|married|girlfriend|boyfriend/)) return say(["I don't know that one, and I won't guess. Chanboth can tell you directly."], reach);
+  if (has(/salary|\bpay\b|price|\brate\b|cost|availab|start date|when can|notice period|remote|relocate|\bage\b|how old|phone number|birthday|married|girlfriend|boyfriend/)) return mood('think', 2200), say(["I don't know that one, and I won't guess. Chanboth can tell you directly."], reach);
   if (has(/\b(cv|resume)\b/)) return say(['There is no CV file on this page yet. You can ask Chanboth for it.'], reach);
   if (has(/why.*(hire|choose|chanboth)|strength|good at|special/)) {
     mood('happy', 2500);
     return say([`Chanboth works on the whole product: website, mobile app, API and database. You can look at ${projects.length} projects here.`, 'Working as a QA tester also means checking the details, not only writing code.'], [['Take a tour', () => tour(0)], reach[0]]);
   }
-  if (has(/contact|email|e-mail|telegram|hire|reach|message|talk to|interview/)) return say(['The best ways are email and Telegram. The address is ' + EMAIL + '.'], reach);
+  if (has(/contact|email|e-mail|telegram|hire|reach|message|talk to|interview/)) return mood('excited', 2200), say(['The best ways are email and Telegram. The address is ' + EMAIL + '.'], reach);
   if (has(/which project|best|first project|favou?rite|recommend/)) {
     const p = topic = project('lms');
     return say(['Start with ' + p.name + '. ' + p.about], [...actions(p), ['Another one', () => tell(projects[1])]]);
@@ -300,9 +389,9 @@ function answer(raw) {
   if (has(/experience|\bjob\b|career|company|work/)) return say(['Now: Full Stack Developer at Singapore Transinex / Youth Ambassadors, building APIs, secure login, databases and Telegram alerts.', 'January to April 2025: freelance QA Tester for BARE Official Phnom Penh.'], [['Show me', () => visit(document.getElementById('experience'))]]);
   if (has(/education|study|studies|student|university|degree|school|rupp/)) return say(['Chanboth is studying for a B.Sc. in IT Engineering at the Royal University of Phnom Penh.']);
   if (has(/where|location|city|country|cambodia/)) return say(['Chanboth is in Phnom Penh, Cambodia.']);
-  if (has(/joke|funny|laugh/)) { mood('happy', 2500); return say([pick(jokes)]); }
-  if (has(/thank/)) { mood('happy'); return say(["You're welcome!"]); }
-  if (has(/love you|cute|cool|smart|nice|great|awesome|wow/)) { mood('happy', 2500); return say(['Thank you! My lights are blushing.']); }
+  if (has(/joke|funny|laugh/)) { mood('wink', 2600); return say([pick(jokes)]); }
+  if (has(/thank/)) { mood('love', 2600); return say(["You're welcome!"]); }
+  if (has(/cute|cool|smart|nice|great|awesome|wow/)) { mood('love', 3000); return say(['Thank you! My lights are blushing.']); }
   if (has(/\b(bye|goodbye|see you)\b/)) { mood('happy'); return say(['Bye! Come back soon.']); }
   if (has(/^(hi|hey|hello|yo|good (morning|afternoon|evening))\b|^(សួស្ដី|សួស្តី|ជំរាបសួរ|你好)/)) { mood('happy', 2200); return say(['Hello! Do you want to see the projects, or check a job match?'], [['Projects', () => ask('Show me the projects')], ['Job match', () => ask('Check a job match')]]); }
   if (has(/who|about|chanboth|tell me/)) return say([document.querySelector('.intro p').textContent.replace('I build', 'Chanboth builds').replace(/^Full/, 'Chanboth is a full')], [['Projects', () => ask('Show me the projects')], ['Experience', () => ask('What is the work experience?')]]);
@@ -344,8 +433,8 @@ function game() {
     cells.forEach(c => c.disabled = true);
     if (w) {
       w.forEach(i => cells[i].classList.add('win'));
-      if (b[w[0]] == 'X') { score.you++; mood('dizzy', 2500); note.textContent = 'You win! Well played.'; }
-      else { score.bot++; mood('happy', 2500); note.textContent = 'I win this one!'; }
+      if (b[w[0]] == 'X') { score.you++; mood('sad', 3200); note.textContent = 'You win! Well played.'; }
+      else { score.bot++; mood('dance', 3800); note.textContent = 'I win this one!'; }
     } else { mood('wow'); note.textContent = "It's a draw."; }
     say([`You ${score.you}, ChanBot ${score.bot}.`], [['Play again', game], ['See projects', () => ask('Show me the projects')]]);
     return true;
@@ -371,8 +460,8 @@ function game() {
 
 /* ---------- Small hints while the visitor scrolls (each one shows once) ---------- */
 const hints = [
-  ['.trip', 'Tap "Open here" and CasTrip runs right on this page.'],
-  ['.fash', 'This is a real app. Tap "Open the app" to try it.'],
+  ['.post.trip', 'Tap "Open here" and CasTrip runs right on this page.'],
+  ['.post.fash', 'This is a real app. Tap "Open the app" to try it.'],
   ['#skills', 'Hiring? I can compare a job ad with these skills.', ['Check a job', () => { openChat(); ask('Check a job match'); }]]
 ];
 const seen = new IntersectionObserver(es => es.forEach(e => {

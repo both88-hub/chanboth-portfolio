@@ -34,8 +34,13 @@
 @keyframes b-sway{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
 @keyframes b-in{from{opacity:0;transform:translateY(14px) scale(.97)}}
 
+/* 3D body: takes the place of the flat drawing when it has loaded */
+.b-launch,.b-pet{position:relative}.is3d :is(.b-launch,.b-pet)>svg{visibility:hidden}
+.b-launch canvas,.b-pet canvas{position:absolute;left:50%;bottom:-6px;translate:-50% 0;pointer-events:none}
+.b-launch canvas{width:142px;height:184px}.b-pet canvas{width:176px;height:228px}
+
 /* Speech bubble and small buttons */
-.b-bubble{position:absolute;right:0;bottom:calc(100% + 10px);width:max-content;max-width:min(300px,calc(100vw - 40px));background:#fff;color:var(--ink);border-radius:22px 22px 6px 22px;box-shadow:0 0 0 1px #1a20501f,0 12px 32px #1a205033;padding:14px 16px;animation:b-in .3s cubic-bezier(.2,.7,.2,1)}
+.b-bubble{position:absolute;right:0;bottom:calc(100% + 46px);width:max-content;max-width:min(300px,calc(100vw - 40px));background:#fff;color:var(--ink);border-radius:22px 22px 6px 22px;box-shadow:0 0 0 1px #1a20501f,0 12px 32px #1a205033;padding:14px 16px;animation:b-in .3s cubic-bezier(.2,.7,.2,1)}
 .b-bubble p{font-weight:500}
 .b-bubble.side{right:calc(100% + 8px);bottom:14px;padding:8px 10px 8px 16px;min-height:44px;border-radius:26px 26px 6px 26px;display:flex;align-items:center;gap:12px}.b-bubble.side p{white-space:nowrap;padding-right:4px}.b-bubble.side .b-row{margin:0;flex-wrap:nowrap}
 .b-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -44,10 +49,10 @@
 
 /* Chat window */
 .b-panel{width:390px;height:min(640px,calc(100dvh - 110px));padding:0;display:flex;flex-direction:column;background:#fff;border-radius:28px;box-shadow:0 0 0 1px #1a20501f,0 30px 70px #1a205059;animation:b-in .3s cubic-bezier(.2,.7,.2,1)}
-.b-top{display:flex;align-items:flex-end;gap:14px;height:84px;flex:none;padding:0 10px 14px 18px;background:var(--blue);color:#fff;border-radius:28px 28px 0 0}
+.b-top{display:flex;align-items:flex-end;gap:12px;height:104px;flex:none;padding:0 10px 14px 18px;background:var(--blue);color:#fff;border-radius:28px 28px 0 0}
 .b-top>div{padding-bottom:4px}.b-top b{font-size:21px;line-height:1.2;letter-spacing:-.01em}.b-top p{font-size:15px}
-.b-pet{width:96px;flex:none;margin-bottom:-6px}
-.b-close{margin:0 0 6px auto;width:44px;height:44px;flex:none;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer;display:grid;place-items:center}.b-close:hover{background:#ffffff2e}
+.b-pet{width:112px;flex:none;margin-bottom:-8px}
+.b-voice{margin-left:auto}.b-voice,.b-close{margin-bottom:6px;width:44px;height:44px;flex:none;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer;display:grid;place-items:center}.b-voice:hover,.b-close:hover{background:#ffffff2e}.b-voice[aria-pressed=true] .b-mute,.b-voice[aria-pressed=false] .b-waves{display:none}
 #bot .b-top :focus-visible{outline-color:#fff}
 .b-log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}.b-log:focus-visible{outline-offset:-3px}
 .b-msg{flex:none;max-width:92%;background:#f1f2f6;border-radius:18px 18px 18px 5px;padding:11px 15px;overflow-wrap:anywhere;animation:b-in .25s cubic-bezier(.2,.7,.2,1)}
@@ -64,7 +69,7 @@
 .b-grid button{font:inherit;font-size:32px;font-weight:700;line-height:1;height:64px;padding:0;border:0;border-radius:14px;background:#fff;color:var(--ink);cursor:pointer}
 .b-grid button:disabled{cursor:default}.b-grid button:not(:disabled):hover{background:#e9ebfb}.b-grid .x{color:var(--blue)}.b-grid .o{color:#b5461f}.b-grid button.win{background:var(--lime)}
 
-@media(max-width:680px){#bot{right:14px;bottom:12px}.b-launch{width:80px}#bot.on{left:8px;right:8px;bottom:8px}.b-panel{width:auto;height:min(620px,calc(100dvh - 70px))}}
+@media(max-width:680px){#bot{right:14px;bottom:12px}.b-launch{width:80px}.b-launch canvas{width:120px;height:155px}.b-pet{width:100px}.b-pet canvas{width:156px;height:202px}.b-top{gap:8px}#bot.on{left:8px;right:8px;bottom:8px}.b-panel{width:auto;height:min(620px,calc(100dvh - 70px))}}
 @media(max-height:700px),(max-width:680px){.b-quick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.b-quick .b-chip{flex:none}}
 @media(prefers-reduced-motion:reduce){#bot *{animation:none!important}}
 @media print{#bot{display:none}}

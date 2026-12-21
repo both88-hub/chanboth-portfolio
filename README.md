@@ -9,7 +9,9 @@ My portfolio website. Plain HTML, CSS and JavaScript, so there is nothing to ins
 | `index.html` | All the text on the page |
 | `style.css` | Colours, fonts and layout |
 | `main.js` | Open buttons and skills |
-| `robot.js`, `robot.css` | ChanBot, the robot in the corner |
+| `robot.js`, `robot.css` | ChanBot: its answers, games and chat window |
+| `robot3d.js` | ChanBot's 3D body and feelings |
+| `lib/` | Three.js, the 3D library (MIT licence) |
 | `shots/` | Screenshots |
 | `apps/` | My Flutter app, built for the web |
 
