@@ -458,14 +458,14 @@ function game() {
   return say([note, grid]);
 }
 
-/* ---------- Small hints while the visitor scrolls (each one shows once) ---------- */
+/* ---------- Small hints while the visitor scrolls (each one shows once, and not on phones, where it would cover the text) ---------- */
 const hints = [
   ['.post.trip', 'Tap "Open here" and CasTrip runs right on this page.'],
   ['.post.fash', 'This is a real app. Tap "Open the app" to try it.'],
   ['#skills', 'Hiring? I can compare a job ad with these skills.', ['Check a job', () => { openChat(); ask('Check a job match'); }]]
 ];
 const seen = new IntersectionObserver(es => es.forEach(e => {
-  if (!e.isIntersecting || step >= 0 || !panel.hidden || !bubble.hidden || document.querySelector('dialog[open]')) return;
+  if (innerWidth < 681 || !e.isIntersecting || step >= 0 || !panel.hidden || !bubble.hidden || document.querySelector('dialog[open]')) return;
   seen.unobserve(e.target);
   const h = hints.find(([s]) => e.target.matches(s));
   mood('happy');
