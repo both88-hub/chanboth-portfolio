@@ -45,7 +45,7 @@ if(matchMedia('(prefers-reduced-motion:no-preference)').matches){
  Promise.race([Promise.all([...poster.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,2500))]).then(()=>{measure();ready=true});
 }
 
-// Projects showcase: finds the project in view, and changes the laptop, phone and colours together with one soft fade
+// Projects showcase: finds the project in view, changes the colours, and scrolls the pages on the laptop and phone together with the visitor
 {
  const work=$('work'),posts=[...work.querySelectorAll('.post')],ids=posts.map(p=>p.classList[1]),slides=[...work.querySelectorAll('.slide')],dots=work.querySelector('.dots'),wide=matchMedia('(min-width:961px)');
  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let on=-1,queued=false,ready=false;
@@ -53,18 +53,34 @@ if(matchMedia('(prefers-reduced-motion:no-preference)').matches){
  // Prepare all pictures a little before the section arrives, so no picture has to load in the middle of a scroll
  new IntersectionObserver((e,o)=>{if(e[0].isIntersecting&&!ready){ready=true;o.disconnect();[...work.querySelectorAll('.stage img')].reduce((q,i)=>q.then(()=>{i.loading='eager';return i.decode().catch(()=>{})}),Promise.resolve())}},{rootMargin:'900px'}).observe(work);
  const tints=[work,work.querySelector('.stage')].flatMap(box=>ids.map(k=>{const d=document.createElement('div');d.className='tint '+k;box.prepend(d);return d}));
- const update=()=>{queued=false;
+ // Everything on the laptop and phone follows one number, "at": 0 is the start of the first project, 1.5 the middle of the second.
+ // Long pages scroll inside the screens, then the next project follows from below, like one long page.
+ const gear=work.querySelector('.gear'),EDGE=.15; // how close to the next project the change begins
+ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),put=(e,v)=>{if(e.was!=v)e.style.transform=e.was=v};
+ let at=0,want=0,idle=true,timer,last=0;
+ const draw=()=>{
+  const near=Math.round(at),x=clamp((at-near)/EDGE,-1,1),strip=clamp(Math.round((near-.5+(x+Math.sin(x*Math.PI)/Math.PI*.6)/2)*1e4)/1e4,0,ids.length-1); // 1 = second project fills the screen
+  for(const s of slides){const k=ids.indexOf(s.dataset.for),phone=s.parentNode.className=='cell',pos=k-(phone?Math.max(1,strip):Math.min(3,strip));
+   s.style.visibility=Math.abs(pos)<1?'':'hidden';
+   if(Math.abs(pos)<1){put(s,`translateY(${(pos*100).toFixed(3)}%)`);
+    const i=s.firstElementChild;if(i.className=='tall'&&!still)put(i,`translateY(${(-clamp((at-k-.4)/(.6-EDGE),0,1)*(1-s.clientHeight/i.offsetHeight)*100).toFixed(3)}%)`)}}
+  gear.style.setProperty('--a',clamp(strip,0,1).toFixed(3)); // the phone appears with the second project
+  gear.style.setProperty('--e',clamp(strip-3,0,1).toFixed(3))}; // and moves to the middle for the last one
+ const update=now=>{queued=false;
   const line=innerHeight*(wide.matches?.5:.72),box=posts.map(p=>p.getBoundingClientRect());
-  if(box[0].top>innerHeight*1.5||box.at(-1).bottom<-innerHeight)return;
+  if(box[0].top>innerHeight*1.5||box.at(-1).bottom<-innerHeight){last=0;return}
   let n=box.findIndex(b=>b.bottom>line);if(n<0)n=posts.length-1;
   if(n!=on){on=n;work.dataset.on=ids[n];for(const d of tints)d.classList.toggle('on',d.classList[1]==ids[n]);
-   for(const s of slides)if(s.dataset.for==ids[n]&&!s.classList.contains('on')){ // the last picture stays below until the new one covers it
-    for(const o of s.parentNode.children){o.classList.toggle('was',o.classList.contains('on'));o.classList.remove('on')}
-    s.classList.remove('was');s.classList.add('on')}
-   [...dots.children].forEach((d,i)=>i==n?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'))}};
+   [...dots.children].forEach((d,i)=>i==n?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'))}
+  want=n+clamp((line-box[n].top)/box[n].height,0,.9999);
+  const seam=Math.round(want);if((idle||still)&&seam>0&&seam<ids.length&&Math.abs(want-seam)<EDGE)want=seam+(n<seam?-EDGE:EDGE); // never rest between two projects
+  const dt=last?Math.min(now-last,50):16;last=now;
+  if(still)at=want;else{at=clamp(at,want-1,want+1);at+=(want-at)*(1-Math.exp(-dt/85))} // follows softly, so mouse wheel steps feel smooth
+  if(Math.abs(want-at)<.0004){at=want;last=0}else ask();
+  draw()};
  const ask=()=>{if(!queued){queued=true;requestAnimationFrame(update)}};
- addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);update();
- if(on<0){on=0;slides.forEach(s=>s.classList.toggle('on',s.dataset.for==ids[0]));dots.firstElementChild.setAttribute('aria-current','true')}
+ addEventListener('scroll',()=>{idle=false;clearTimeout(timer);timer=setTimeout(()=>{idle=true;ask()},180);ask()},{passive:true});
+ addEventListener('resize',()=>{draw();ask()});draw();dots.firstElementChild.setAttribute('aria-current','true');ask();
 }
 
 // Experience: fills the line and lights up each stop. The small pictures jump to that project.
