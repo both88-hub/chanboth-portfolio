@@ -55,29 +55,41 @@ if(matchMedia('(prefers-reduced-motion:no-preference)').matches){
  const tints=[work,work.querySelector('.stage')].flatMap(box=>ids.map(k=>{const d=document.createElement('div');d.className='tint '+k;box.prepend(d);return d}));
  // Everything on the laptop and phone follows one number, "at": 0 is the start of the first project, 1.5 the middle of the second.
  // Long pages scroll inside the screens, then the next project follows from below, like one long page.
- const gear=work.querySelector('.gear'),cell=work.querySelector('.cell'),EDGE=.15; // how close to the next project the change begins
- const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),put=(e,v)=>{if(e.was!=v)e.style.transform=e.was=v};
- let at=0,want=0,idle=true,timer,last=0;
+ // Fast by design: positions are measured once (not in every frame), and only transform and opacity change while scrolling.
+ const EDGE=.15,find=s=>work.querySelector(s),lap=find('.lap'),lid=find('.lid'),dim=find('.lid>b'),shut=find('.shut'),cell=find('.cell'),order=find('.order'),shine=find('.glass>b'),sides=[...cell.querySelectorAll('i')]; // EDGE: how close to the next project the change begins
+ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),set=(e,k,v)=>{const w=e.was||(e.was={});if(w[k]!==v)e.style[k]=w[k]=v};
+ const parts=slides.map(s=>({s,k:ids.indexOf(s.dataset.for),phone:!!s.closest('.cell'),page:s.querySelector('.tall'),more:0}));
+ let at=-.6,want=0,idle=true,timer,last=0,big,near,far,opens,view,spots=[];
+ const measure=()=>{view=innerHeight;[big,near,far,opens]=wide.matches?[1.55,.5,80,.18]:[1.36,.15,44,-.3];
+  spots=posts.map(p=>{const b=p.getBoundingClientRect();return {top:b.top+scrollY,h:b.height}});
+  for(const p of parts)if(p.page)p.more=(1-p.s.clientHeight/p.page.offsetHeight)*100}; // how much of a long page is below the screen, in %
  const draw=()=>{
-  const near=Math.round(at),x=clamp((at-near)/EDGE,-1,1),strip=clamp(Math.round((near-.5+(x+Math.sin(x*Math.PI)/Math.PI*.6)/2)*1e4)/1e4,0,ids.length-1); // 1 = second project fills the screen
-  for(const s of slides){const k=ids.indexOf(s.dataset.for),phone=s.parentNode.className=='cell',pos=k-(phone?Math.max(1,strip):Math.min(3,strip));
-   s.style.visibility=Math.abs(pos)<1?'':'hidden';
-   if(Math.abs(pos)<1){put(s,`translateY(${(pos*100).toFixed(3)}%)`);
-    const i=s.firstElementChild;if(i.className=='tall'&&!still)put(i,`translateY(${(-clamp((at-k-.4)/(.6-EDGE),0,1)*(1-s.clientHeight/i.offsetHeight)*100).toFixed(3)}%)`)}}
-  const rise=(1-Math.cos(clamp((at-1+EDGE)/.55,0,1)*Math.PI))/2; // the phone comes up from the bottom to the laptop with the second project
-  cell.style.visibility=rise?'':'hidden';gear.style.setProperty('--a',rise.toFixed(4));
+  const seam=Math.round(at),x=clamp((at-seam)/EDGE,-1,1),strip=clamp(Math.round((seam-.5+(x+Math.sin(x*Math.PI)/Math.PI*.6)/2)*1e4)/1e4,0,ids.length-1); // 1 = second project fills the screen
+  for(const p of parts){const pos=p.k-(p.phone?Math.max(1,strip):Math.min(3,strip)),seen=Math.abs(pos)<1;
+   set(p.s,'visibility',seen?'':'hidden');
+   if(seen){set(p.s,'transform',`translateY(${(pos*100).toFixed(2)}%)`);
+    if(p.page&&!still)set(p.page,'transform',`translateY(${(-clamp((at-p.k-.4)/(.6-EDGE),0,1)*p.more).toFixed(2)}%)`)}}
+  const rise=(1-Math.cos(clamp((at-1+EDGE)/.55,0,1)*Math.PI))/2,end=clamp(strip-3,0,1); // rise: the phone comes up from the bottom to the laptop. end: it moves to the middle for the last project
+  // The laptop is closed at first and opens at the first project. After the last website it closes again, and the phone takes the middle
+  const ease=v=>(1-Math.cos(clamp(v,0,1)*Math.PI))/2,fold=still?0:Math.max(ease((at-ids.length+1.42)/.28),1-ease((at-opens)/.3));
+  set(lid,'transform',fold?`perspective(1700px) rotateX(${(fold*-89.6).toFixed(2)}deg)`:'none');set(lid,'opacity',fold<.995?'1':'.01'); // almost invisible instead of hidden, so the browser keeps the picture ready
+  set(dim,'opacity',(fold*.75).toFixed(3));
+  set(shut,'opacity',clamp(fold*8-7,0,1).toFixed(3));
+  set(lap,'opacity',clamp(1-end*1.7,0,1).toFixed(3));set(order,'opacity',end.toFixed(3));set(order,'translate',((1-end)*30).toFixed(2)+'% 0');
+  set(cell,'visibility',rise?'':'hidden');if(!rise)return;
+  set(cell,'translate',`${(end*-215).toFixed(2)}% ${((1-rise)*far).toFixed(3)}svh`);set(cell,'scale',(1+end*(big-1)+(1-rise)*near).toFixed(4));
   // It arrives tilted, like a phone in a hand, and turns to face the visitor. It also turns a little each time the project changes
-  const tilt=still?0:1-rise,swing=still||at<1.5?0:Math.sin((strip-Math.floor(strip))*Math.PI),turn=-46*tilt-20*swing;
-  const pose=`perspective(1100px) rotateX(${(26*tilt).toFixed(2)}deg) rotateY(${turn.toFixed(2)}deg) rotateZ(${(11*tilt+2*swing).toFixed(2)}deg)`;
-  if(cell.was!=pose){cell.style.transform=cell.was=pose;cell.style.setProperty('--edge',(-turn/46).toFixed(3))}
-  gear.style.setProperty('--e',clamp(strip-3,0,1).toFixed(3))}; // and moves to the middle for the last one
+  const tilt=still?0:1-rise,swing=still||at<1.5?0:Math.sin((strip-Math.floor(strip))*Math.PI),turn=46*tilt+20*swing,edge=turn/46;
+  set(cell,'transform',`perspective(1100px) rotateX(${(26*tilt).toFixed(2)}deg) rotateY(${(-turn).toFixed(2)}deg) rotateZ(${(11*tilt+2*swing).toFixed(2)}deg)`);
+  sides.forEach((d,i)=>{set(d,'visibility',edge>.005?'inherit':'hidden');set(d,'transform',`translateX(${(edge*(9-3*i)).toFixed(2)}px)`)});
+  set(shine,'opacity',Math.min(1,edge*3).toFixed(3));set(shine,'transform',`translateX(${((edge-.5)*160).toFixed(2)}%)`)};
  const update=now=>{queued=false;
-  const line=innerHeight*(wide.matches?.5:.72),box=posts.map(p=>p.getBoundingClientRect());
-  if(box[0].top>innerHeight*1.5||box.at(-1).bottom<-innerHeight){last=0;return}
-  let n=box.findIndex(b=>b.bottom>line);if(n<0)n=posts.length-1;
+  const y=scrollY,line=y+view*(wide.matches?.5:.72),end=spots.at(-1);
+  if(spots[0].top>y+view*1.5||end.top+end.h<y-view){last=0;return}
+  let n=spots.findIndex(b=>b.top+b.h>line);if(n<0)n=posts.length-1;
   if(n!=on){on=n;work.dataset.on=ids[n];for(const d of tints)d.classList.toggle('on',d.classList[1]==ids[n]);
    [...dots.children].forEach((d,i)=>i==n?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'))}
-  want=n+clamp((line-box[n].top)/box[n].height,0,.9999);
+  want=n+clamp((line-spots[n].top)/spots[n].h,n?0:-.6,.9999);
   const seam=Math.round(want);if((idle||still)&&seam>0&&seam<ids.length&&Math.abs(want-seam)<EDGE)want=seam+(n<seam?-EDGE:EDGE); // never rest between two projects
   const dt=last?Math.min(now-last,50):16;last=now;
   if(still)at=want;else{at=clamp(at,want-1,want+1);at+=(want-at)*(1-Math.exp(-dt/85))} // follows softly, so mouse wheel steps feel smooth
@@ -85,18 +97,35 @@ if(matchMedia('(prefers-reduced-motion:no-preference)').matches){
   draw()};
  const ask=()=>{if(!queued){queued=true;requestAnimationFrame(update)}};
  addEventListener('scroll',()=>{idle=false;clearTimeout(timer);timer=setTimeout(()=>{idle=true;ask()},180);ask()},{passive:true});
- addEventListener('resize',()=>{draw();ask()});draw();dots.firstElementChild.setAttribute('aria-current','true');ask();
+ const fit=()=>{measure();draw();ask()};addEventListener('resize',fit);new ResizeObserver(fit).observe(document.body);measure();draw();dots.firstElementChild.setAttribute('aria-current','true');ask();
 }
 
 // Experience: fills the line and lights up each stop. The small pictures jump to that project.
 {
- const path=document.querySelector('.path'),stops=[...path.children];let queued=false;
- const update=()=>{queued=false;const b=path.getBoundingClientRect(),line=innerHeight*.62;if(b.top>innerHeight||b.bottom<0)return;
-  path.style.setProperty('--p',Math.min(1,Math.max(0,(line-b.top-22)/(b.height-62))).toFixed(4));
-  for(const s of stops)s.classList.toggle('on',s.getBoundingClientRect().top+24<line)};
+ const path=document.querySelector('.path'),stops=[...path.children];let queued=false,top,size,view,marks;
+ const measure=()=>{const b=path.getBoundingClientRect();top=b.top+scrollY;size=b.height;view=innerHeight;marks=stops.map(s=>s.getBoundingClientRect().top+scrollY+24)};
+ const update=()=>{queued=false;const y=scrollY,line=y+view*.62;if(top>y+view||top+size<y)return;
+  path.style.setProperty('--p',Math.min(1,Math.max(0,(line-top-22)/(size-62))).toFixed(4));
+  stops.forEach((s,i)=>s.classList.toggle('on',marks[i]<line))};
  const ask=()=>{if(!queued){queued=true;requestAnimationFrame(update)}};
- addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);update();
+ const fit=()=>{measure();ask()};addEventListener('scroll',ask,{passive:true});addEventListener('resize',fit);new ResizeObserver(fit).observe(document.body);measure();update();
  path.onclick=e=>{const b=e.target.closest('[data-go]');if(b)document.querySelector('.post.'+b.dataset.go).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:innerWidth>960?'center':'start'})};
+}
+
+// Contact: "Let's work" and "together" come from two sides and meet while scrolling, then the ways to contact rise
+if(matchMedia('(prefers-reduced-motion:no-preference)').matches){
+ const box=$('contact'),[left,right]=box.querySelectorAll('h2 span'),rows=[...box.querySelectorAll('.lead,.mail,.acts')];let top,len,view,at=0,want=0,last=0,queued=false,near=false;
+ for(const e of [left,right,...rows])e.style.willChange='transform,opacity';
+ const part=(from,to)=>{const v=Math.min(1,Math.max(0,(at-from)/(to-from)));return 1-Math.pow(1-v,3)};
+ const draw=()=>{const m=1-part(.12,.72);left.style.transform=`translateX(${(-60*m).toFixed(2)}vw)`;right.style.transform=`translateX(${(60*m).toFixed(2)}vw)`;
+  rows.forEach((e,i)=>{const v=part(.42+i*.09,.72+i*.09);e.style.opacity=v.toFixed(3);e.style.transform=`translateY(${((1-v)*70).toFixed(1)}px)`})};
+ const update=now=>{queued=false;if(!near)return;want=Math.min(1,Math.max(0,(scrollY+view-top)/len));const dt=last?Math.min(now-last,50):16;last=now;
+  at+=(want-at)*(1-Math.exp(-dt/85));if(Math.abs(want-at)<.0005){at=want;last=0}else ask();draw()};
+ const ask=()=>{if(!queued){queued=true;requestAnimationFrame(update)}};
+ const fit=()=>{const b=box.getBoundingClientRect();top=b.top+scrollY;view=innerHeight;len=Math.min(b.height,view)*.97;ask()}; // it is always finished at the end of the page
+ new IntersectionObserver(([e])=>{near=e.isIntersecting;ask()},{rootMargin:'100px'}).observe(box);
+ box.addEventListener('focusin',()=>{at=want=1;draw()});
+ addEventListener('scroll',ask,{passive:true});addEventListener('resize',fit);new ResizeObserver(fit).observe(document.body);fit();draw();
 }
 
 $('copy').onclick=async e=>{try{await navigator.clipboard.writeText('hengchanboth88@gmail.com');e.target.textContent='Copied'}catch{e.target.textContent='Select the address above'}};

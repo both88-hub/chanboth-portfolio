@@ -143,10 +143,15 @@ const place = () => {
   const w = robot.canvas.clientWidth, h = robot.canvas.clientHeight;
   if (w && h) robot.size(w, h);
 };
+// Waits for a free moment in which the visitor is not scrolling
+let lastScroll = 0;
+addEventListener('scroll', () => lastScroll = performance.now(), { passive: true });
+const quiet = () => new Promise(done => { const look = () => performance.now() - lastScroll > 250 ? later(done) : setTimeout(look, 120); setTimeout(look, 30); });
 const load3D = async () => {
+  await quiet();
   try {
     const { build } = await import('./robot3d.js');
-    robot = build(calm);
+    robot = await build(calm, quiet);
     root.classList.add('is3d');
     place();
     robot.start();

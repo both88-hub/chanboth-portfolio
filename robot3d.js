@@ -100,7 +100,8 @@ const moods = {
 };
 export const feelings = Object.keys(moods).filter(Boolean);
 
-export function build(calm) {
+export async function build(calm, pause = async () => {}) { // pause: a short break between steps, so the page never freezes
+
   const gl = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
   gl.setPixelRatio(Math.min(2, devicePixelRatio || 1) * 1.15);
   gl.toneMapping = T.ACESFilmicToneMapping;
@@ -116,12 +117,14 @@ export function build(calm) {
     const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(col).multiplyScalar(k), side: T.DoubleSide }));
     m.position.set(x, y, z); m.lookAt(0, 0, 0); studio.add(m);
   });
+  await pause();
   const pm = new T.PMREMGenerator(gl);
   scene.environment = pm.fromScene(studio, .035).texture;
   pm.dispose();
   const key = new T.DirectionalLight('#fff', 1.5); key.position.set(-3, 6, 6); scene.add(key);
   const rim = new T.DirectionalLight('#8ea0ff', 1.6); rim.position.set(4, 2, -4); scene.add(rim);
 
+  await pause();
   const shiny = (color, roughness = .28, metalness = 0, more = {}) => new T.MeshPhysicalMaterial({ color, roughness, metalness, clearcoat: 1, clearcoatRoughness: .12, envMapIntensity: .8, ...more });
   const white = shiny('#f4f6ff'), navy = shiny('#1b2260', .34, .1), steel = new T.MeshStandardMaterial({ color: '#596080', roughness: .32, metalness: .9 }), coral = shiny(CORAL, .3), glass = shiny('#0b0e20', .08, .2, { envMapIntensity: .55 });
   const lampMat = new T.MeshStandardMaterial({ color: CORAL, emissive: CORAL, emissiveIntensity: .6, roughness: .3 }), ringMat = new T.MeshBasicMaterial({ color: LIME, toneMapped: false });
@@ -184,6 +187,10 @@ export function build(calm) {
   const [sh, shMap] = canvasMap(128, 128), gr = sh.createRadialGradient(64, 64, 4, 64, 64, 62);
   gr.addColorStop(0, '#0a0e2c88'); gr.addColorStop(1, '#0a0e2c00'); sh.fillStyle = gr; sh.fillRect(0, 0, 128, 128);
   const shade = put(scene, new T.PlaneGeometry(2.5, .5), new T.MeshBasicMaterial({ map: shMap, transparent: true, depthWrite: false, toneMapped: false }), 0, -1.08, -.3);
+
+  await pause();
+  await gl.compileAsync(scene, cam);
+  await pause();
 
   /* ---------- Movement ---------- */
   const now = { ...rest }, eyes = { x: 0, y: 0 }, aim = { x: 0, y: 0 }, f = { eyes: 'open', mouth: 'smile', open: 1, lx: 0, ly: 0, talk: false, t: 0 };

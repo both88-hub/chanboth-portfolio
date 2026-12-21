@@ -35,7 +35,7 @@
 @keyframes b-in{from{opacity:0;transform:translateY(14px) scale(.97)}}
 
 /* 3D body: takes the place of the flat drawing when it has loaded */
-.b-launch,.b-pet{position:relative}.is3d :is(.b-launch,.b-pet)>svg{visibility:hidden}
+.b-launch,.b-pet{position:relative}.is3d :is(.b-launch,.b-pet)>svg{visibility:hidden}.is3d :is(.b-launch,.b-pet)>svg *{animation:none!important;transition:none!important} /* the hidden drawing must not keep the browser busy */
 .b-launch canvas,.b-pet canvas{position:absolute;left:50%;bottom:-6px;translate:-50% 0;pointer-events:none}
 .b-launch canvas{width:142px;height:184px}.b-pet canvas{width:176px;height:228px}
 
