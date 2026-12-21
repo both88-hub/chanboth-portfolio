@@ -14,9 +14,12 @@
 <meta property="og:image:alt" content="Heng Chanboth, full stack developer in Phnom Penh, in front of two websites">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Portfolio website of Heng Chanboth, a full stack developer in Phnom Penh. A bold blue poster with a cut-out portrait and floating screenshots opens the page. Visitors visit live websites, open a real app inside the page, and read about experience, skills and contact. Also called a developer portfolio or CV site.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- The font never blocks the page: on slow internet the text shows first in a normal font -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap"></noscript>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="robot.css">
+<script defer fetchpriority="high" src="main.js"></script><script defer src="robot.js"></script>
 </head><body>
 <header><nav class="wrap" aria-label="Main"><a class="logo" href="#top">Heng Chanboth</a><div><a href="#work">Projects</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a class="btn small" href="#contact">Contact</a></div></nav></header>
 <main id="top">
@@ -27,7 +30,18 @@
   <div class="shot r1" data-d="-12"><img src="shots/bare.jpg" alt="" width="1200" height="800"></div>
   <div class="shot l2" data-d="26"><img src="shots/lms.jpg" alt="" width="1200" height="800"></div>
   <div class="shot r2 fone" data-d="-26"><img src="shots/fashion.jpg" alt="" width="720" height="1480"></div>
-  <img class="me" src="me.webp" alt="Heng Chanboth in a black suit and tie, in front of websites and apps that Chanboth built" width="900" height="1124"></div>
+  <img class="me" fetchpriority="high" src="me.webp" alt="Heng Chanboth in a black suit and tie, in front of websites and apps that Chanboth built" width="900" height="1124"></div>
+<script>{
+// Loading: grey moving shapes (skeletons) stay in place of a picture until it is ready. After 3 seconds a small note says that the internet is slow
+const bones=(box,kind='')=>{const s=document.createElement('span');s.className='sk '+kind;s.setAttribute('aria-hidden','true');box.append(s);return ()=>{s.classList.add('done');setTimeout(()=>s.remove(),400)}};
+const waiting=new Set();let noteTimer;
+const note=()=>{const n=waiting.size,p=document.getElementById('slow');if(!p)return;p.textContent=n?'Slow internet. Still loading, please wait…':'';p.classList.toggle('on',n>0)};
+const begin=key=>{waiting.add(key);if(!noteTimer)noteTimer=setTimeout(note,3000)};
+const finish=key=>{waiting.delete(key);if(!waiting.size){clearTimeout(noteTimer);noteTimer=0;note()}};
+const skeleton=(img,box,kind)=>{if(img.complete)return;const clear=bones(box,kind);begin(img);const end=()=>{clear();finish(img)};img.addEventListener('load',end,{once:true});img.addEventListener('error',end,{once:true})};
+window.loading={bones,begin,finish,skeleton};
+const poster=document.getElementById('poster');skeleton(poster.querySelector('.me'),poster,'person');for(const s of poster.querySelectorAll('.shot'))skeleton(s.firstElementChild,s,s.classList.contains('fone')?'page tall':'page');}
+</script>
  <div class="wrap intro"><div class="who"><h2>Full stack developer in Phnom Penh</h2><div class="acts"><a class="btn" href="#work">See my projects</a><a class="btn line" href="#contact">Contact me</a></div></div>
   <p>I build websites and mobile apps, from the first screen to the live product. That includes the design, the API, the database, testing and putting it online.</p>
   <dl class="facts"><div><dt>Working at</dt><dd>Singapore Transinex / Youth Ambassadors</dd></div><div><dt>Studying</dt><dd>IT Engineering, Royal University of Phnom Penh</dd></div><div><dt>Building with</dt><dd>React, Next.js, Node.js, TypeScript and Flutter</dd></div><div><dt>Speaking</dt><dd>Khmer, English and Chinese</dd></div></dl></div>
@@ -76,5 +90,6 @@
 
 <section id="contact"><div class="wrap"><h2><span>Let's work</span> <span>together</span></h2><p class="lead">Tell me about your project or your open position.</p><p class="mail"><a href="mailto:hengchanboth88@gmail.com">hengchanboth88@gmail.com</a></p><div class="acts"><a class="btn go" href="mailto:hengchanboth88@gmail.com">Contact me</a><button class="btn" id="copy" type="button">Copy email</button><a class="btn line" href="https://t.me/okay_alwayss">Telegram</a><a class="btn line" href="https://github.com/both88-hub">GitHub</a><a class="btn line" href="https://gitlab.com/hengchanboth88">GitLab</a></div><footer>Heng Chanboth, Phnom Penh, Cambodia</footer></div></section>
 </main>
+<p id="slow" role="status"></p>
 <dialog id="dlg" aria-labelledby="dname"><div class="dbar"><b id="dname"></b><a id="full" target="_blank" rel="noopener">Full page</a><button class="btn small" id="close" type="button">Close</button></div><div id="view"></div></dialog>
-<script src="main.js"></script><script src="robot.js"></script></body></html>
+</body></html>

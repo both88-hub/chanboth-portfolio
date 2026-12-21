@@ -1,12 +1,21 @@
 {
 const $=i=>document.getElementById(i);
 
+const {bones,begin,finish,skeleton}=window.loading; // skeletons for slow internet, see the small script in index.html
+{const small=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;small.unobserve(e.target);skeleton(e.target.querySelector('img'),e.target,'page thumb')}),{rootMargin:'200px'});
+ document.querySelectorAll('.made-here button').forEach(b=>small.observe(b))}
+
 const dlg=$('dlg');
 // Opens a website or app in a window on top of the page. web:false gives a phone shape.
-const show=a=>{dlg.className=a.web?'':'tall';$('dname').textContent=a.name;$('full').href=a.url;$('view').innerHTML=`<iframe title="${a.name}" src="${a.url}"></iframe>`;dlg.showModal()};
+const show=a=>{dlg.className=a.web?'':'tall';$('dname').textContent=a.name;$('full').href=a.url;$('view').innerHTML=`<iframe title="${a.name}" src="${a.url}"></iframe>`;dlg.showModal();
+ const f=$('view').firstElementChild,clear=bones($('view'),a.web?'page':'page tall');let open=true;begin(f);
+ const end=()=>{if(open){open=false;clear();finish(f)}};stopWaiting=end;
+ // The fashion app needs more time after its page has loaded, so wait until its first screen is there
+ f.onload=()=>{if(a.web)return end();let n=0;const look=()=>{if(!open)return;let up=true;try{up=f.contentDocument.querySelector('flutter-view,flt-glass-pane')}catch{}if(up||++n>300)setTimeout(end,500);else setTimeout(look,200)};look()}};
+let stopWaiting=()=>{};
 $('openfashion').onclick=()=>show({name:'Fashion shop app',url:'apps/fashion/index.html',web:false});
 $('opentrip').onclick=()=>show({name:'CasTrip',url:'https://castrip-nine.vercel.app/',web:true});
-$('close').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target==dlg)dlg.close()};dlg.onclose=()=>{$('view').textContent=''};
+$('close').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target==dlg)dlg.close()};dlg.onclose=()=>{stopWaiting();$('view').textContent=''};
 
 const skills=[['Frontend','React, Next.js, JavaScript, TypeScript, HTML, CSS, Tailwind'],['Mobile','Flutter, Dart'],['Backend','Node.js, NestJS, Express, PHP, Python, REST APIs'],['Database','PostgreSQL, MySQL, MongoDB, Prisma, Supabase, Neon, Firebase'],['AI and bots','Telegram Bot and Mini App, LLM fine-tuning, AI agents'],['Cloud','AWS, DigitalOcean, OVHcloud, Render, Vercel, Docker'],['Tools','Git, GitHub, GitLab, Postman, Jira'],['Languages','Khmer (native), English (intermediate), Chinese (basic)']];
 $('list').innerHTML=skills.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
@@ -51,7 +60,7 @@ if(matchMedia('(prefers-reduced-motion:no-preference)').matches){
  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let on=-1,queued=false,ready=false;
  dots.append(...posts.map((p,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Show '+p.querySelector('h3').textContent);b.onclick=()=>p.scrollIntoView({behavior:still?'auto':'smooth',block:wide.matches?'center':'start'});return b}));
  // Prepare all pictures a little before the section arrives, so no picture has to load in the middle of a scroll
- new IntersectionObserver((e,o)=>{if(e[0].isIntersecting&&!ready){ready=true;o.disconnect();[...work.querySelectorAll('.stage img')].reduce((q,i)=>q.then(()=>{i.loading='eager';return i.decode().catch(()=>{})}),Promise.resolve())}},{rootMargin:'900px'}).observe(work);
+ new IntersectionObserver((e,o)=>{if(e[0].isIntersecting&&!ready){ready=true;o.disconnect();for(const s of slides)skeleton(s.querySelector('img'),s,s.closest('.cell')?'page tall':'page');[...work.querySelectorAll('.stage img')].reduce((q,i)=>q.then(()=>{i.loading='eager';return i.decode().catch(()=>{})}),Promise.resolve())}},{rootMargin:'900px'}).observe(work);
  const tints=[work,work.querySelector('.stage')].flatMap(box=>ids.map(k=>{const d=document.createElement('div');d.className='tint '+k;box.prepend(d);return d}));
  // Everything on the laptop and phone follows one number, "at": 0 is the start of the first project, 1.5 the middle of the second.
  // Long pages scroll inside the screens, then the next project follows from below, like one long page.
