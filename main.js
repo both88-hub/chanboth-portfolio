@@ -45,33 +45,23 @@ if(matchMedia('(prefers-reduced-motion:no-preference)').matches){
  Promise.race([Promise.all([...poster.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,2500))]).then(()=>{measure();ready=true});
 }
 
-// Projects showcase: finds the project in view, changes the laptop, phone and colours, and scrolls the long pictures
+// Projects showcase: finds the project in view, and changes the laptop, phone and colours together with one soft fade
 {
  const work=$('work'),posts=[...work.querySelectorAll('.post')],ids=posts.map(p=>p.classList[1]),slides=[...work.querySelectorAll('.slide')],dots=work.querySelector('.dots'),wide=matchMedia('(min-width:961px)');
- const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let on=-1,queued=false,shown=0,ready=false;
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let on=-1,queued=false,ready=false;
  dots.append(...posts.map((p,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Show '+p.querySelector('h3').textContent);b.onclick=()=>p.scrollIntoView({behavior:still?'auto':'smooth',block:wide.matches?'center':'start'});return b}));
  // Prepare all pictures a little before the section arrives, so no picture has to load in the middle of a scroll
  new IntersectionObserver((e,o)=>{if(e[0].isIntersecting&&!ready){ready=true;o.disconnect();[...work.querySelectorAll('.stage img')].reduce((q,i)=>q.then(()=>{i.loading='eager';return i.decode().catch(()=>{})}),Promise.resolve())}},{rootMargin:'900px'}).observe(work);
  const tints=[work,work.querySelector('.stage')].flatMap(box=>ids.map(k=>{const d=document.createElement('div');d.className='tint '+k;box.prepend(d);return d}));
- // On each new project the laptop pops up first, then the phone. When someone scrolls fast past many projects, nothing pops
- const lap=work.querySelector('.lap'),cell=work.querySelector('.cell');let pops=[],changed=0;
- const pop=id=>{const quick=performance.now()-changed<300;changed=performance.now();pops.forEach(a=>a.cancel());pops=[];
-  if(still||quick||id=='fash')return;
-  const up='cubic-bezier(.2,1.25,.4,1)';
-  pops.push(lap.animate([{transform:'none',easing:'ease-in-out'},{transform:'translateY(7%) scale(.92)',offset:.28,easing:up},{transform:'none'}],800));
-  if(id!='lms')pops.push(cell.animate([{easing:'ease-in'},{opacity:0,transform:'translateY(24%) scale(.8)',offset:.18},{opacity:0,transform:'translateY(24%) scale(.8)',offset:.48,easing:up},{opacity:1,transform:'none'}],1150))};
  const update=()=>{queued=false;
   const line=innerHeight*(wide.matches?.5:.72),box=posts.map(p=>p.getBoundingClientRect());
   if(box[0].top>innerHeight*1.5||box.at(-1).bottom<-innerHeight)return;
   let n=box.findIndex(b=>b.bottom>line);if(n<0)n=posts.length-1;
-  if(n!=on){if(on>=0)pop(ids[n]);on=n;work.dataset.on=ids[n];for(const d of tints)d.classList.toggle('on',d.classList[1]==ids[n]);
+  if(n!=on){on=n;work.dataset.on=ids[n];for(const d of tints)d.classList.toggle('on',d.classList[1]==ids[n]);
    for(const s of slides)if(s.dataset.for==ids[n]&&!s.classList.contains('on')){ // the last picture stays below until the new one covers it
     for(const o of s.parentNode.children){o.classList.toggle('was',o.classList.contains('on'));o.classList.remove('on')}
     s.classList.remove('was');s.classList.add('on')}
-   [...dots.children].forEach((d,i)=>i==n?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'))}
-  const goal=n+Math.min(1,Math.max(0,(line-box[n].top)/box[n].height));shown=Math.abs(goal-shown)>.6?goal:shown+(goal-shown)*.16;if(Math.abs(goal-shown)>.001)ask();else shown=goal; // glides instead of jumping with each wheel step
-  const done=Math.min(1,Math.max(0,shown-n));
-  if(!still)for(const s of slides)if(s.dataset.for==ids[n]){const i=s.firstElementChild;if(i.className=='tall')i.style.transform=`translateY(${-Math.max(0,i.offsetHeight-s.offsetHeight)*Math.min(1,Math.max(0,(done-.3)/.7))}px)`}};
+   [...dots.children].forEach((d,i)=>i==n?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'))}};
  const ask=()=>{if(!queued){queued=true;requestAnimationFrame(update)}};
  addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);update();
  if(on<0){on=0;slides.forEach(s=>s.classList.toggle('on',s.dataset.for==ids[0]));dots.firstElementChild.setAttribute('aria-current','true')}
