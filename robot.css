@@ -1,0 +1,70 @@
+/* ChanBot, the robot in the corner */
+#bot{--lime:#d3ea94;--orange:#ff8a5c;position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:6;font-size:16px;line-height:1.45}
+#bot [hidden]{display:none!important}
+#bot svg{overflow:visible}
+
+/* Drawing */
+.b-launch,.b-pet{border:0;background:none;padding:0;cursor:pointer;display:block;-webkit-tap-highlight-color:transparent}
+.b-launch{width:88px;margin-left:auto;border-radius:40px;filter:drop-shadow(0 10px 14px #14161c40)}
+.b-shell,.b-body{fill:#fff;stroke:var(--ink);stroke-width:4}
+.b-ear,.b-ball{fill:var(--orange);stroke:var(--ink);stroke-width:4}
+.b-face{fill:var(--ink)}.b-line{stroke:var(--ink);stroke-width:4}.b-heart,.b-cheek{fill:var(--orange)}
+.b-arm path{fill:none;stroke:var(--ink);stroke-width:8;stroke-linecap:round}
+.b-eyes rect,.b-wow{fill:var(--lime)}
+.b-mouth,.b-smile-eyes,.b-dizzy{fill:none;stroke:var(--lime);stroke-width:4.5;stroke-linecap:round}
+.b-look{transition:transform .16s ease-out}
+
+/* Moods */
+.b-smile-eyes,.b-dizzy,.b-wow{display:none}
+[data-mood=happy] .b-smile-eyes,[data-mood=dizzy] .b-dizzy,[data-mood=wow] .b-wow,[data-mood=dizzy] .b-wow{display:inline}
+[data-mood=happy] .b-eyes,[data-mood=dizzy] .b-eyes,[data-mood=wow] .b-mouth,[data-mood=dizzy] .b-mouth{display:none}
+.b-all{animation:b-float 3.4s ease-in-out infinite}
+.b-eyes{transform-box:fill-box;transform-origin:center;animation:b-blink 4.6s infinite}
+.b-head{transform-origin:60px 92px;transition:transform .3s}
+.b-launch:hover .b-head{transform:rotate(5deg)}
+.b-arm.r{transform-origin:84px 108px}
+[data-mood=happy] .b-arm.r{animation:b-wave .5s ease-in-out 4 alternate}
+[data-mood=think] .b-head{transform:rotate(-7deg)}
+[data-mood=think] .b-ball{animation:b-lamp .35s infinite alternate}
+[data-mood=dizzy] .b-head{animation:b-sway .5s ease-in-out infinite alternate}
+@keyframes b-blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes b-float{50%{transform:translateY(-5px)}}
+@keyframes b-wave{from{transform:rotate(6deg)}to{transform:rotate(-26deg)}}
+@keyframes b-lamp{to{fill:var(--lime)}}
+@keyframes b-sway{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes b-in{from{opacity:0;transform:translateY(14px) scale(.97)}}
+
+/* Speech bubble and small buttons */
+.b-bubble{position:absolute;right:0;bottom:calc(100% + 10px);width:max-content;max-width:min(300px,calc(100vw - 40px));background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:22px 22px 6px 22px;padding:14px 16px;animation:b-in .3s cubic-bezier(.2,.7,.2,1)}
+.b-bubble p{font-weight:500}
+.b-bubble.side{right:calc(100% + 8px);bottom:26px;padding:8px 14px;border-radius:18px 18px 6px 18px}
+.b-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.b-chip{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:6px 16px;border:0;border-radius:99px;background:#e9ebfb;color:#2b38a8;cursor:pointer;transition:background .2s}
+.b-chip:hover{background:var(--blue);color:#fff}
+
+/* Chat window */
+.b-panel{width:390px;height:min(640px,calc(100dvh - 110px));padding:0;display:flex;flex-direction:column;background:#fff;border:3px solid var(--ink);border-radius:28px;box-shadow:0 30px 70px #14161c4d;animation:b-in .3s cubic-bezier(.2,.7,.2,1)}
+.b-top{display:flex;align-items:flex-end;gap:14px;height:84px;flex:none;padding:0 10px 14px 18px;background:var(--blue);color:#fff;border-radius:24px 24px 0 0}
+.b-top>div{padding-bottom:4px}.b-top b{font-size:21px;line-height:1.2;letter-spacing:-.01em}.b-top p{font-size:15px}
+.b-pet{width:96px;flex:none;margin-bottom:-6px}
+.b-close{margin:0 0 6px auto;width:44px;height:44px;flex:none;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer;display:grid;place-items:center}.b-close:hover{background:#ffffff2e}
+#bot .b-top :focus-visible{outline-color:#fff}
+.b-log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}.b-log:focus-visible{outline-offset:-3px}
+.b-msg{flex:none;max-width:92%;background:#f1f2f6;border-radius:18px 18px 18px 5px;padding:11px 15px;overflow-wrap:anywhere;animation:b-in .25s cubic-bezier(.2,.7,.2,1)}
+.b-msg p+p{margin-top:7px}.b-msg .b-chip{background:#fff}.b-msg .b-chip:hover{background:var(--blue)}
+.b-msg.mine{align-self:flex-end;background:var(--ink);color:#fff;border-radius:18px 18px 5px 18px}
+.b-dots{display:flex;gap:5px;padding:16px}.b-dots i{width:8px;height:8px;border-radius:50%;background:#8a90a0;animation:b-float .6s ease-in-out infinite}.b-dots i:nth-child(2){animation-delay:.12s}.b-dots i:nth-child(3){animation-delay:.24s}
+.b-bar{height:12px;width:250px;max-width:100%;margin:10px 0;border-radius:9px;background:#d5d8df;overflow:hidden}.b-bar i{display:block;height:100%;border-radius:9px;background:#2f8f5b}
+.b-quick{flex:none;margin:0;padding:10px 14px 0}.b-quick .b-chip{padding-inline:14px}
+#bot form{display:flex;gap:8px;padding:12px 14px 14px;flex:none}
+#bot textarea{font:inherit;flex:1;height:46px;resize:none;border:1.5px solid #8a90a0;border-radius:23px;padding:10px 18px;background:#fff;color:var(--ink)}#bot textarea::placeholder{color:var(--soft)}
+
+/* Game */
+.b-grid{display:grid;grid-template-columns:repeat(3,64px);gap:7px;margin-top:10px}
+.b-grid button{font:inherit;font-size:32px;font-weight:700;line-height:1;height:64px;padding:0;border:0;border-radius:14px;background:#fff;color:var(--ink);cursor:pointer}
+.b-grid button:disabled{cursor:default}.b-grid button:not(:disabled):hover{background:#e9ebfb}.b-grid .x{color:var(--blue)}.b-grid .o{color:#b5461f}.b-grid button.win{background:var(--lime)}
+
+@media(max-width:680px){#bot{right:14px;bottom:12px}.b-launch{width:80px}#bot.on{left:8px;right:8px;bottom:8px}.b-panel{width:auto;height:min(620px,calc(100dvh - 70px))}}
+@media(max-height:700px),(max-width:680px){.b-quick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.b-quick .b-chip{flex:none}}
+@media(prefers-reduced-motion:reduce){#bot *{animation:none!important}}
+@media print{#bot{display:none}}
