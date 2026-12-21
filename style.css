@@ -75,7 +75,7 @@ dialog{border:0;padding:0;border-radius:22px;overflow:hidden;width:min(94vw,1240
 .post p{margin-top:18px;max-width:27em}.post .made{font-weight:600;font-size:18px;line-height:1.4}.post .made+p{margin-top:8px}.post .tech{color:inherit!important}
 .post .btn{margin-top:26px;background:#fff;color:var(--ink)}.post .btn:hover{background:var(--ink);color:#fff}.post .acts{margin-top:26px}.post .acts .btn{margin:0}.post .btn.line{background:none;color:inherit}.post .btn.line:hover{background:#8a90a040}
 
-.gear{position:relative;--a:0;--e:0;--big:1.55;--far:80svh}
+.gear{position:relative;--a:0;--e:0;--big:1.55;--far:80svh;--near:.5}
 .lap{opacity:calc(1 - var(--e)*1.7)}
 .lid{position:relative;aspect-ratio:3/2;width:92%;margin-inline:auto;overflow:hidden;background:var(--ink);border:clamp(7px,.9vw,13px) solid var(--ink);border-bottom-width:clamp(9px,1.2vw,18px);border-radius:clamp(14px,1.6vw,24px) clamp(14px,1.6vw,24px) 0 0;box-shadow:0 34px 70px #0004}
 .base{position:relative;height:clamp(9px,1.2vw,18px);background:linear-gradient(#eef0f5,#aab0c0);border-radius:3px 3px 16px 16px;box-shadow:0 22px 40px #0003}.base::after{content:"";position:absolute;left:42%;right:42%;top:0;height:45%;background:#8f96a8;border-radius:0 0 8px 8px}
@@ -84,7 +84,10 @@ dialog{border:0;padding:0;border-radius:22px;overflow:hidden;width:min(94vw,1240
 /* main.js moves the slides with the scrolling, one directly after the other */
 .slide{position:absolute;inset:0;overflow:hidden;background:var(--ink);will-change:transform}
 .slide img{width:100%;height:100%;object-fit:cover;object-position:top}.slide img.tall{height:auto;will-change:transform}
-.cell{position:absolute;right:-2%;bottom:-7%;width:23%;aspect-ratio:360/740;overflow:hidden;background:var(--ink);border:clamp(4px,.5vw,7px) solid var(--ink);border-radius:clamp(16px,2.2vw,32px);box-shadow:0 26px 50px #0005;transform-origin:50% 100%;translate:calc(var(--e)*-215%) calc((1 - var(--a))*var(--far));will-change:translate;scale:calc(1 + var(--e)*(var(--big) - 1))}
+.cell{position:absolute;right:-2%;bottom:-7%;width:23%;aspect-ratio:360/740;overflow:hidden;background:var(--ink);border:clamp(4px,.5vw,7px) solid var(--ink);border-radius:clamp(16px,2.2vw,32px);box-shadow:0 26px 50px #0005;transform-origin:50% 100%;translate:calc(var(--e)*-215%) calc((1 - var(--a))*var(--far));will-change:translate;scale:calc(1 + var(--e)*(var(--big) - 1) + (1 - var(--a))*var(--near))}
+/* The metal side of the phone, seen while it is turned, and light that moves over the glass */
+.cell{--edge:0;box-shadow:calc(var(--edge)*3px) 0 0 #3b4152,calc(var(--edge)*6px) 0 0 #59607a,calc(var(--edge)*9px) 0 0 #8f97b0,0 26px 50px #0005}
+.cell::after{content:"";position:absolute;inset:-20%;z-index:3;background:linear-gradient(115deg,#fff0 42%,#ffffff59 50%,#fff0 58%);translate:calc((var(--edge) - .5)*160%) 0;opacity:calc(var(--edge)*3);pointer-events:none}
 .order{position:absolute;width:43%;height:auto;right:2%;top:20%;border-radius:22px;box-shadow:0 26px 50px #0004;rotate:4deg;opacity:var(--e);translate:calc((1 - var(--e))*30%) 0}
 .dots{display:flex;justify-content:center;color:inherit}.dots button{width:44px;height:44px;border:0;padding:0;background:none;color:inherit;cursor:pointer;display:grid;place-items:center}.dots button::before{content:"";width:10px;height:10px;border-radius:9px;background:currentColor;opacity:.45;transition:width .3s,opacity .3s}.dots button[aria-current]::before{width:32px;opacity:1}
 
@@ -95,5 +98,5 @@ dialog{border:0;padding:0;border-radius:22px;overflow:hidden;width:min(94vw,1240
  .post{min-height:62svh;align-items:flex-start;padding-block:26px 80px;scroll-margin-top:calc(46svh - 20px)}
  .post:last-child{min-height:54svh}.post h3{font-size:clamp(34px,9.4vw,54px)}.post p{margin-top:12px}.post .btn,.post .acts{margin-top:18px}
  .stage>.tint{display:block}
- .cell{bottom:-5%}.gear{--big:1.36;--far:44svh}.stage{overflow:clip}
+ .cell{bottom:-5%}.gear{--big:1.36;--far:44svh;--near:.15}.stage{overflow:clip}
 }
