@@ -41,7 +41,7 @@ const picture = (w, h, draw) => { const c = document.createElement('canvas'); c.
 const words = (p, text, w, x, y, z, color = '#e4edf3') => { const m = new T.Mesh(new T.PlaneGeometry(w, w / 6), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, map: picture(768, 128, c => { c.fillStyle = color; c.font = '600 66px Figtree,Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, 384, 66, 740); }) })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); p.add(m); return m; };
 
 const reset = ({ bg, light = 1, view: [a, b, r], at = [0, 0, 0], shadow = 7 }) => {
-  scene?.traverse(o => { o.geometry?.dispose(); if (o.material) { o.material.map?.dispose(); o.material.dispose(); } });
+  scene?.traverse(o => { o.geometry?.dispose(); for (const m of [o.material].flat()) { m?.map?.dispose(); m?.dispose(); } }); // some parts, like the white boxes, have one material for each side
   scene = new T.Scene(); scene.background = new T.Color(bg); scene.environment = env; stage.style.background = bg;
   const sky = new T.HemisphereLight('#fff', '#8a93a8', 1.0 * light), sun = new T.DirectionalLight('#fff', 2.1 * light);
   sun.position.set(5, 10, 6); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
