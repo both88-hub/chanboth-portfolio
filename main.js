@@ -117,7 +117,7 @@ if(matchMedia('(prefers-reduced-motion:no-preference)').matches){
  if(!calm){
   path.classList.add('live');
   let top,end,view,gap,at=0,last=0,queued=false,first=true;const old=new Map();
-  const move=(e,v)=>{if(old.get(e)!==v){old.set(e,v);e.style.transform=v}};
+  const move=(e,v)=>{if(old.get(e)!==v){old.set(e,v);e.style.transform=v}},on=new Map(),turn=(e,v)=>{if(on.get(e)!==v){on.set(e,v);e.classList.toggle('on',v)}};
   const soft=v=>1-Math.pow(1-clamp(v),3);
   // All sizes are read here, never while scrolling
   const measure=()=>{view=innerHeight;path.style.removeProperty('--tall');for(const j of jobs)j.card.style.minHeight='0';
@@ -127,18 +127,20 @@ if(matchMedia('(prefers-reduced-motion:no-preference)').matches){
     if(j.lens){const f=j.lens.parentNode;j.w=f.offsetWidth;j.h=f.offsetHeight;j.d=Math.round(Math.min(j.h*.56,190));j.lens.style.setProperty('--d',j.d+'px');const g=j.lens.firstElementChild.style;g.width=j.w*1.8+'px';g.height=j.h*1.8+'px'}})};
   const draw=()=>jobs.forEach((j,i)=>{
    const come=clamp((at-j.from+view-j.stop)/(view-j.stop)),next=jobs[i+1],over=next?clamp((at-next.from+view-next.stop)/(view-next.stop)):0,play=clamp((at-j.from+view*.42)/(view*.42+gap*.72));
+   const state=come+'/'+over+'/'+play;if(state===j.state)return;j.state=state; // nothing changed on this card, so it needs no work
+   const under=over>=1;if(under!==j.under){j.under=under;j.card.style.opacity=under?'0':''} // fully covered, so the browser can skip it
    move(j.card,i&&come<1?`rotate(${((1-come)*4).toFixed(2)}deg)`:over?`scale(${(1-over*.07).toFixed(4)})`:'none');
    if(j.fill)move(j.fill,`scaleY(${play.toFixed(4)})`);
-   j.rows.forEach((r,n)=>r.classList.toggle('on',play>=(n+.35)/j.rows.length));
+   j.rows.forEach((r,n)=>turn(r,play>=(n+.35)/j.rows.length));
    j.pics.forEach((b,n)=>{const v=1-soft(play*2.4-n*.25);move(b,v?`translateY(${(v*90).toFixed(1)}px) rotate(${(v*(n%2?7:-6)).toFixed(2)}deg)`:'none')});
-   if(j.alert)j.alert.classList.toggle('on',play>=(j.lens?.93:.72));
+   if(j.alert)turn(j.alert,play>=(j.lens?.93:.72));
    if(j.lens){const x=j.w*(.78-.32*play),y=j.h*(.26+.5*play+.12*Math.sin(play*9.42)),r=j.d/2;move(j.lens,`translate(${(x-r).toFixed(1)}px,${(y-r).toFixed(1)}px)`);move(j.lens.firstElementChild,`translate(${(r-5-x*1.8).toFixed(1)}px,${(r-5-y*1.8).toFixed(1)}px)`)}
    j.stairs.forEach((s,n)=>{const v=1-soft(play*1.7-n*.45);move(s,v?`translateY(${(v*(n?180:120)).toFixed(1)}px)`:'none')});
-   if(j.cap)j.cap.classList.toggle('on',play>.8)});
+   if(j.cap)turn(j.cap,play>.8)});
   const update=now=>{queued=false;const y=scrollY;if(y+view*1.2<top||y>end+view*.2){at=y;last=0;if(!first)return}
    const dt=last?Math.min(now-last,50):16;last=now;at=first?y:at+(y-at)*(1-Math.exp(-dt/85));first=false;if(Math.abs(y-at)<.4){at=y;last=0}else ask();draw()};
   const ask=()=>{if(!queued){queued=true;requestAnimationFrame(update)}};
-  const fit=()=>{measure();ask()};
+  const fit=()=>{measure();for(const j of jobs)j.state='';ask()};
   addEventListener('scroll',ask,{passive:true});addEventListener('resize',fit);new ResizeObserver(fit).observe(document.body);measure();draw();
   // With the keyboard, a card that is under another card comes back
   path.addEventListener('focusin',e=>{const j=jobs.find(j=>j.li.contains(e.target));if(j&&e.target.matches(':focus-visible')&&(scrollY<j.from-20||scrollY>j.from+gap))scrollTo({top:j.from+gap*.8,behavior:'auto'})});
