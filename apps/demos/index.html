@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D demos, Heng Chanboth</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="demos.css"><link rel="modulepreload" href="../../lib/three.module.min.js">
+</head><body>
+<main>
+ <section id="stage" aria-label="3D model"><div id="dots"></div>
+  <p id="hint"><b>3D model</b> Drag to turn, tap a number</p>
+  <div id="tell" role="status" hidden><button type="button" aria-label="Close">×</button><b></b><p></p></div>
+  <div id="zoom"><button type="button" data-z=".8" aria-label="Zoom in">+</button><button type="button" data-z="1.25" aria-label="Zoom out">−</button><button type="button" data-z="0" aria-label="Reset the view">↺</button></div>
+ </section>
+ <aside><nav id="tabs" aria-label="Choose a demo"></nav><div id="panel"></div></aside>
+</main>
+<script type="module" src="demos.js"></script>
+</body></html>

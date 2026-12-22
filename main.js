@@ -14,6 +14,8 @@ const show=a=>{dlg.className=a.web?'':'tall';$('dname').textContent=a.name;$('fu
  f.onload=()=>{if(a.web)return end();let n=0;const look=()=>{if(!open)return;let up=true;try{up=f.contentDocument.querySelector('flutter-view,flt-glass-pane')}catch{}if(up||++n>300)setTimeout(end,500);else setTimeout(look,200)};look()}};
 let stopWaiting=()=>{};
 $('openfashion').onclick=()=>show({name:'Fashion shop app',url:'apps/fashion/index.html',web:false});
+$('openacademy').onclick=()=>show({name:'Academy in 3D',url:'apps/demos/index.html#rio',web:true});
+$('openbare').onclick=()=>show({name:'BARE in 3D',url:'apps/demos/index.html#creme',web:true});
 $('opentrip').onclick=()=>show({name:'CasTrip',url:'https://castrip-nine.vercel.app/',web:true});
 $('close').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target==dlg)dlg.close()};dlg.onclose=()=>{stopWaiting();$('view').textContent=''};
 
