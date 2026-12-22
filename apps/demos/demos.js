@@ -6,7 +6,7 @@ const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-mo
 const stage = $('#stage'), panel = $('#panel'), dots = $('#dots'), tellBox = $('#tell');
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), wait = ms => new Promise(r => setTimeout(r, ms));
 
-/* ---------- The 3D stage: camera, touch, numbered dots ---------- */
+/* ---------- The 3D stage: camera, touch, parts that can be tapped ---------- */
 let gl;
 try { gl = new T.WebGLRenderer({ antialias: true }); } catch { $('#hint').textContent = 'This device cannot show 3D.'; }
 let scene, cam, demo, parts = [], turn = 0, swing = 0;
@@ -50,9 +50,9 @@ const reset = ({ bg, light = 1, view: [a, b, r], at = [0, 0, 0], shadow = 7 }) =
   parts = []; dots.textContent = ''; tellBox.hidden = true; turn = swing = 0; hint(true);
   return { sky, sun };
 };
-// Adds a numbered dot. Tapping it, or the part itself, tells what the part is.
+// Makes a part tell what it is when it is tapped
 const tell = (node, title, text, up = 0) => {
-  const b = document.createElement('button'), part = { node, title, text, up, b }; b.type = 'button'; b.textContent = parts.push(part); b.setAttribute('aria-label', title); b.onclick = () => show(part); dots.append(b); return () => show(part);
+  const b = document.createElement('button'), part = { node, title, text, up, b }; b.type = 'button'; parts.push(part); b.setAttribute('aria-label', title); b.onclick = () => show(part); dots.append(b); return () => show(part);
 };
 const hint = v => $('#hint').classList.toggle('off', !v); // the hint goes away after the first touch
 const show = part => {
@@ -72,12 +72,18 @@ stage.addEventListener('pointermove', e => {
   eye.wa -= dx * .008; eye.wb = clamp(eye.wb - dy * .006, .12, demo?.low ?? 1.45);
 });
 const ray = new T.Raycaster();
-const lift = e => {
-  if (!fingers.delete(e.pointerId) || moved > 6 || e.type == 'pointercancel') return;
-  const b = stage.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - b.left) / W * 2 - 1, 1 - (e.clientY - b.top) / H * 2), cam);
-  for (const hit of ray.intersectObjects(scene.children, true)) for (let o = hit.object; o; o = o.parent) { if (o.userData.press) return o.userData.press(); const p = parts.find(p => p.node == o); if (p) return show(p); }
-  show(null);
+// Finds the nearest thing under the finger or mouse, and what it can tell
+const under = (e, dx = 0, dy = 0) => {
+  const b = stage.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX + dx - b.left) / W * 2 - 1, 1 - (e.clientY + dy - b.top) / H * 2), cam);
+  const hit = ray.intersectObjects(scene.children, true).find(h => h.object.isMesh && !h.object.material.isShadowMaterial);
+  for (let o = hit?.object; o; o = o.parent) { const p = parts.find(p => p.node == o); if (p) return () => show(p); if (o.userData.press) return o.userData.press; }
 };
+const lift = e => { if (!fingers.delete(e.pointerId) || moved > 6 || e.type == 'pointercancel') return; let go = under(e);
+  // A finger is bigger than a thin part, so a tap close to it also counts
+  for (const r of [9, 18]) for (let i = 0; i < 8 && !go; i++) go = under(e, Math.cos(i * Math.PI / 4) * r, Math.sin(i * Math.PI / 4) * r);
+  go ? go() : show(null); };
+// With a mouse, the cursor becomes a hand over parts that can be tapped
+let looked = 0; stage.addEventListener('pointermove', e => { if (e.pointerType != 'mouse' || fingers.size || e.timeStamp - looked < 70 || !scene || e.target != gl?.domElement) return; looked = e.timeStamp; gl.domElement.style.cursor = under(e) ? 'pointer' : ''; });
 stage.addEventListener('pointerup', lift); stage.addEventListener('pointercancel', lift);
 stage.addEventListener('wheel', e => { e.preventDefault(); eye.wr = clamp(eye.wr * Math.exp(e.deltaY * .001), eye.home[2] * .45, eye.home[2] * 1.7); }, { passive: false });
 
@@ -148,7 +154,7 @@ const rio = () => {
   let pose, seen, api;
   const start = () => { pose = { x: 1, y: 4, d: 0 }; seen = 0; bot.position.set(-1, 0, 2); bot.rotation.y = 0; marks.forEach(m => m.material.color.set('#ffd76a')); };
   codePanel('Rio robot', 'For the youngest students. They press arrows to plan a path, then Rio drives it.', 'Mission: feed the Pig first, then visit the Duck. Do not hit the grey walls.');
-  tell(wheel, 'Rio', 'A small robot on two wheels. It drives your plan step by step, just like in the class.', -.02);
+  tell(bot, 'Rio', 'A small robot on two wheels. It drives your plan step by step, just like in the class.', .4);
   tell(pad, 'Arrow buttons', 'The four colours match the four buttons in the panel: forward, back, turn left and turn right.', .3);
   const wallTell = tell(wallNodes[1], 'Walls', 'Rio cannot drive here. Students must find a way around.', .75); wallNodes.forEach(w => w.userData.press = wallTell);
   tell(pig, 'Stop 1: Pig', 'Visit the Pig first. The square turns green when Rio arrives.', .72); duck.userData.press = tell(marks[1], 'Stop 2: Duck', 'The last stop. The mission is complete when Rio finishes here.', .75);
@@ -245,13 +251,13 @@ const maker = () => {
   let run = 0; const slide = async (id, to) => { const i = $(id), from = +i.value, me = run; await glide(1100, t => { if (me != run) return; i.value = Math.round(from + (to - from) * t); id == '#d' ? dist = +i.value : light = +i.value; paint(); }); };
   $('#d').oninput = e => { run++; dist = +e.target.value; paint(); }; $('#l').oninput = e => { run++; light = +e.target.value; paint(); };
   panel.querySelector('.go').onclick = async () => { const me = ++run, me2 = demo; for (const [id, v] of [['#d', 5], ['#d', 45], ['#l', 10], ['#l', 80]]) { await slide(id, v); await wait(900); if (me != run || demo != me2) return; } };
-  tell(chip, 'ESP32-S3 chip', 'The brain of the YOLO UNO board. It reads the sensors and controls the motor and the lamp.', .15); tell(sonar, 'Distance sensor', 'It sends a sound you cannot hear and waits for the echo, so it knows how far things are.', .75); tell(servo, 'Servo motor', 'It turns to an exact angle. Here it opens the lid to 90 degrees.', .45); tell(eyeS, 'Light sensor', 'It measures how bright the room is, from 0 to 100%.', .4); tell(lamp, 'LED lamp', 'It turns on by itself when the light is below 30%.', .85);
+  board.userData.press = tell(chip, 'ESP32-S3 chip', 'The brain of the YOLO UNO board. It reads the sensors and controls the motor and the lamp.', .15); can.userData.press = tell(sonar, 'Distance sensor', 'It sends a sound you cannot hear and waits for the echo, so it knows how far things are.', .75); bin.userData.press = tell(servo, 'Servo motor', 'It turns to an exact angle. Here it opens the lid to 90 degrees.', .45); tell(eyeS, 'Light sensor', 'It measures how bright the room is, from 0 to 100%.', .4); tell(lamp, 'LED lamp', 'It turns on by itself when the light is below 30%.', .85);
   paint(); const day = new T.Color('#e9edf1'), night = new T.Color('#27314a'); let dim = 0;
   return { low: 1.35, stop: () => run++, tick: (dt, s) => { const k = calm ? 1 : 1 - Math.exp(-7 * dt); angle += ((open ? Math.PI / 2 : 0) - angle) * k; lid.rotation.z = angle; dim += (clamp((50 - light) / 50) - dim) * k; scene.background.lerpColors(day, night, dim); L.sky.intensity = 1.0 * (1 - dim * .72); L.sun.intensity = 2.1 * (1 - dim * .8); bulb.material.emissive.set(lit ? '#c9ff57' : '#000'); bulb.material.emissiveIntensity = 1.6; beam.intensity = lit ? 9 : 0; can.position.set(1.7, .95 + dist * .055, 2.3); can.rotation.y = s * .4; } };
 };
 
 /* ---------- BARE products ---------- */
-const barePanel = (title, text, d) => { panel.innerHTML = `<h1>${title}</h1><p>${text}</p><label class="sl"><span>Take it apart</span><input id="apart" type="range" min="0" max="100" value="0"></label><div class="row"><button class="btn go" type="button">Open and close</button><button class="btn" type="button" aria-pressed="true">Stop turning</button></div><div class="say">Tap the numbers on the model to learn about each part.</div><p class="small">I made this 3D model for my portfolio from the photo in the BARE shop. It is not a part of their website.</p>`;
+const barePanel = (title, text, d) => { panel.innerHTML = `<h1>${title}</h1><p>${text}</p><label class="sl"><span>Take it apart</span><input id="apart" type="range" min="0" max="100" value="0"></label><div class="row"><button class="btn go" type="button">Open and close</button><button class="btn" type="button" aria-pressed="true">Stop turning</button></div><div class="say">Tap a part of the model to read about it.</div><p class="small">I made this 3D model for my portfolio from the photo in the BARE shop. It is not a part of their website.</p>`;
   const i = $('#apart'), [a, b] = panel.querySelectorAll('.btn'); i.oninput = () => d.want = i.value / 100; a.onclick = () => { d.want = d.want > .5 ? 0 : 1; i.value = d.want * 100; };
   b.onclick = () => { turn = turn ? 0 : .5; }; d.label = () => { const t = turn && !calm ? 'Stop turning' : 'Turn it'; if (b.textContent != t) b.textContent = t; }; };
 const logo = (c, x, y, s, color, rot = 0) => { c.save(); c.translate(x, y); c.rotate(rot); c.fillStyle = color; c.font = `500 ${s}px "Bodoni MT","Didot","Playfair Display",Georgia,serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('BARE', 0, 0); c.restore(); };
@@ -275,7 +281,7 @@ const creme = () => { const d = {}; barePanel('BARE Lip Crème', 'A soft coral t
   }); };
 
 const liner = () => { const d = {}; barePanel('BARE Lip Liner', 'A thin white pen with a red tip on both ends.', d);
-  return product({ bg: '#eceae8', view: [.1, 1.25, 11.5], at: [0, 0, 0], floor: -3, shadow: 5 }, d, g => {
+  return product({ bg: '#dcc6c1', view: [.1, 1.25, 11.5], at: [0, 0, 0], floor: -3, shadow: 5 }, d, g => {
     const pen = new T.Group(); pen.rotation.z = -.32; g.add(pen); const gloss = { roughness: .28 }, lathe = (p, pts, m) => add(p, new T.LatheGeometry(pts.map(q => new T.Vector2(...q)), 48), m);
     const mid = new T.Group(), top = new T.Group(), low = new T.Group(), red = new T.Group(), dot = new T.Group(); pen.add(mid, top, low); top.add(red); low.add(dot);
     add(mid, new T.CylinderGeometry(.24, .24, 2.7, 64, 1), mat('#fff', { ...gloss, map: picture(1024, 1024, (c, w, h) => { c.fillStyle = '#f4f3f1'; c.fillRect(0, 0, w, h); c.save(); c.scale(1, .56); logo(c, w / 2, h / 2 / .56, 300, '#b9b4b0', -Math.PI / 2); c.restore(); }) }));
@@ -296,7 +302,7 @@ const holiday = () => { const d = {}; barePanel('Holiday Collection', 'A big red
     // The bear
     const bear = new T.Group(); bear.position.set(-2.55, -2, .75); bear.rotation.y = .95; g.add(bear); const fur = mat('#8c1220', { roughness: 1 }), bl = (r, x, y, z, a = 1, b = 1, c = 1, m = fur) => { const o = add(bear, new T.SphereGeometry(r, 32, 24), m, x, y, z); o.scale.set(a, b, c); return o; };
     bl(.72, 0, .85, 0, 1, 1.15, .9); bl(.56, 0, 2, .05); for (const s of [-1, 1]) { bl(.2, s * .42, 2.46, 0, 1, 1, .6); bl(.24, s * .62, 1.12, .42, .8, .8, 1.7); bl(.3, s * .42, .28, .5, .9, .85, 1.4); bl(.045, s * .19, 2.1, .56, 1, 1, 1, mat('#120406', { roughness: .15 })); } bl(.24, 0, 1.86, .47, 1, .8, .8, mat('#a11a29', { roughness: 1 })); bl(.07, 0, 1.94, .66, 1.3, .9, 1, mat('#120406', { roughness: .2 }));
-    tell(letter, 'Letter B', 'The B on top is for BARE.', 1.2); tell(three, 'Top layer', 'White BARE boxes stand around the cake like candles.', .1); tell(two, 'Middle layer', 'More white boxes stand all the way around.'); tell(bear, 'Teddy bear', 'A dark red bear hugs the cake.', 2.8);
+    tell(letter, 'Letter B', 'The B on top is for BARE.', 1.2); tell(three, 'Top layer', 'White BARE boxes stand around the cake like candles.', .1); tell(two, 'Middle layer', 'More white boxes stand all the way around.'); tell(one, 'Bottom layer', 'The big red base that holds the cake.'); tell(bear, 'Teddy bear', 'A dark red bear hugs the cake.', 2.8);
     return [goTo(letter, 0, 1.9, 0), goTo(three, 0, 1.25, 0), goTo(two, 0, .55, 0), goTo(one, 0, 0, 0), goTo(bear, -.7, 0, .3)];
   }); };
 
