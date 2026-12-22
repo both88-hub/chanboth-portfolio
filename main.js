@@ -109,15 +109,40 @@ if(matchMedia('(prefers-reduced-motion:no-preference)').matches){
  const fit=()=>{measure();draw();ask()};addEventListener('resize',fit);new ResizeObserver(fit).observe(document.body);measure();draw();dots.firstElementChild.setAttribute('aria-current','true');ask();
 }
 
-// Experience: fills the line and lights up each stop. The small pictures jump to that project.
+// Experience: the cards pile up (CSS keeps each one in place). Here each card plays its work while it is on the screen. The pictures jump to that project.
 {
- const path=document.querySelector('.path'),stops=[...path.children];let queued=false,top,size,view,marks;
- const measure=()=>{const b=path.getBoundingClientRect();top=b.top+scrollY;size=b.height;view=innerHeight;marks=stops.map(s=>s.getBoundingClientRect().top+scrollY+24)};
- const update=()=>{queued=false;const y=scrollY,line=y+view*.62;if(top>y+view||top+size<y)return;
-  path.style.setProperty('--p',Math.min(1,Math.max(0,(line-top-22)/(size-62))).toFixed(4));
-  stops.forEach((s,i)=>s.classList.toggle('on',marks[i]<line))};
- const ask=()=>{if(!queued){queued=true;requestAnimationFrame(update)}};
- const fit=()=>{measure();ask()};addEventListener('scroll',ask,{passive:true});addEventListener('resize',fit);new ResizeObserver(fit).observe(document.body);measure();update();
+ const path=document.querySelector('.path'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,clamp=v=>Math.min(1,Math.max(0,v));
+ const jobs=[...path.children].map(li=>{const card=li.firstElementChild,flow=card.querySelector('.flow'),fill=flow&&flow.appendChild(document.createElement('i'));if(fill)fill.className='fill';
+  return {li,card,fill,rows:flow?[...flow.querySelectorAll('li')]:[],pics:[...card.querySelectorAll('.made-here button')],alert:card.querySelector('.alert'),lens:card.querySelector('.lens'),stairs:[...card.querySelectorAll('.stair')],cap:card.querySelector('.cap')}});
+ if(!calm){
+  path.classList.add('live');
+  let top,end,view,gap,at=0,last=0,queued=false,first=true;const old=new Map();
+  const move=(e,v)=>{if(old.get(e)!==v){old.set(e,v);e.style.transform=v}};
+  const soft=v=>1-Math.pow(1-clamp(v),3);
+  // All sizes are read here, never while scrolling
+  const measure=()=>{view=innerHeight;path.style.removeProperty('--tall');for(const j of jobs)j.card.style.minHeight='0';
+   const bar=innerWidth>680?88:78,tall=Math.max(...jobs.map(j=>j.card.offsetHeight),Math.min(view-bar-20,680));for(const j of jobs)j.card.style.minHeight='';
+   path.style.setProperty('--tall',tall+'px');gap=view*.45;const b=path.getBoundingClientRect();top=b.top+scrollY;end=top+b.height;
+   jobs.forEach((j,i)=>{j.stop=Math.min(bar,view-tall-14);j.li.style.setProperty('--stop',j.stop+'px');j.from=top+i*(tall+gap)-j.stop; // the scroll position where this card stops
+    if(j.lens){const f=j.lens.parentNode;j.w=f.offsetWidth;j.h=f.offsetHeight;j.d=Math.round(Math.min(j.h*.56,190));j.lens.style.setProperty('--d',j.d+'px');const g=j.lens.firstElementChild.style;g.width=j.w*1.8+'px';g.height=j.h*1.8+'px'}})};
+  const draw=()=>jobs.forEach((j,i)=>{
+   const come=clamp((at-j.from+view-j.stop)/(view-j.stop)),next=jobs[i+1],over=next?clamp((at-next.from+view-next.stop)/(view-next.stop)):0,play=clamp((at-j.from+view*.42)/(view*.42+gap*.72));
+   move(j.card,i&&come<1?`rotate(${((1-come)*4).toFixed(2)}deg)`:over?`scale(${(1-over*.07).toFixed(4)})`:'none');
+   if(j.fill)move(j.fill,`scaleY(${play.toFixed(4)})`);
+   j.rows.forEach((r,n)=>r.classList.toggle('on',play>=(n+.35)/j.rows.length));
+   j.pics.forEach((b,n)=>{const v=1-soft(play*2.4-n*.25);move(b,v?`translateY(${(v*90).toFixed(1)}px) rotate(${(v*(n%2?7:-6)).toFixed(2)}deg)`:'none')});
+   if(j.alert)j.alert.classList.toggle('on',play>=(j.lens?.93:.72));
+   if(j.lens){const x=j.w*(.78-.32*play),y=j.h*(.26+.5*play+.12*Math.sin(play*9.42)),r=j.d/2;move(j.lens,`translate(${(x-r).toFixed(1)}px,${(y-r).toFixed(1)}px)`);move(j.lens.firstElementChild,`translate(${(r-5-x*1.8).toFixed(1)}px,${(r-5-y*1.8).toFixed(1)}px)`)}
+   j.stairs.forEach((s,n)=>{const v=1-soft(play*1.7-n*.45);move(s,v?`translateY(${(v*(n?180:120)).toFixed(1)}px)`:'none')});
+   if(j.cap)j.cap.classList.toggle('on',play>.8)});
+  const update=now=>{queued=false;const y=scrollY;if(y+view*1.2<top||y>end+view*.2){at=y;last=0;if(!first)return}
+   const dt=last?Math.min(now-last,50):16;last=now;at=first?y:at+(y-at)*(1-Math.exp(-dt/85));first=false;if(Math.abs(y-at)<.4){at=y;last=0}else ask();draw()};
+  const ask=()=>{if(!queued){queued=true;requestAnimationFrame(update)}};
+  const fit=()=>{measure();ask()};
+  addEventListener('scroll',ask,{passive:true});addEventListener('resize',fit);new ResizeObserver(fit).observe(document.body);measure();draw();
+  // With the keyboard, a card that is under another card comes back
+  path.addEventListener('focusin',e=>{const j=jobs.find(j=>j.li.contains(e.target));if(j&&e.target.matches(':focus-visible')&&(scrollY<j.from-20||scrollY>j.from+gap))scrollTo({top:j.from+gap*.8,behavior:'auto'})});
+ }
  path.onclick=e=>{const b=e.target.closest('[data-go]');if(b)document.querySelector('.post.'+b.dataset.go).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:innerWidth>960?'center':'start'})};
 }
 
